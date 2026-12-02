@@ -4,6 +4,10 @@
 export R2D2_PATH=$HOME/.local/share/r2-d2
 export PATH=$R2D2_PATH/bin:$PATH
 
+# User-local installs (robin, den-den-mushi) — same position as bash/envs,
+# so menu entries, TryExec, and uwsm-app find them like a shell does
+export PATH=$PATH:$HOME/.local/bin
+
 # Set default terminal and editor
 source ~/.config/uwsm/default
 
