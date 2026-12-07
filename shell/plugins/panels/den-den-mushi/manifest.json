@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "r2-d2.den-den-mushi",
+  "name": "Den-den-mushi",
+  "version": "1.0.0",
+  "author": "Omarchy",
+  "description": "Notification daemon settings",
+  "kinds": [
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "Panel.qml"
+  },
+  "barWidget": {
+    "displayName": "Notifications",
+    "description": "Den-den-mushi settings: do not disturb, timeouts, history, motion",
+    "category": "System",
+    "allowMultiple": false
+  }
+}

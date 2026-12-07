@@ -1,0 +1,72 @@
+#!/bin/bash
+
+# Read and write den-den-mushi's runtime settings through its control API.
+#
+#   r2-d2-notification-settings get              the settings report, as JSON
+#   r2-d2-notification-settings set FIELD VALUE  override one field
+#   r2-d2-notification-settings reset FIELD      follow config.toml again
+#   r2-d2-notification-settings dnd on|off       do not disturb
+#
+# The fields are timeout_low_ms, timeout_normal_ms, history_max,
+# history_persist, motion, and margin. VALUE is true/false for the two
+# switches and a whole number for the rest; the daemon clamps and rejects
+# what does not fit, and its answer is this script's.
+#
+# Talks to com.skyguy.DenDenMushi with busctl, so it needs no den-den-mushi
+# CLI newer than v0.2.0. Without the daemon on the bus, get prints
+# "unavailable" and every form exits 1.
+
+set -euo pipefail
+
+dest=org.freedesktop.Notifications
+path=/com/skyguy/DenDenMushi
+iface=com.skyguy.DenDenMushi
+fields=(timeout_low_ms timeout_normal_ms history_max history_persist motion margin)
+
+call() {
+  busctl --user --json=short call "$dest" "$path" "$iface" "$@"
+}
+
+case "${1:-}" in
+get)
+  report=$(call Settings | jq -r '.data[0]') || {
+    echo "unavailable"
+    exit 1
+  }
+  printf '%s\n' "$report"
+  ;;
+set)
+  (($# == 3)) || exit 2
+  field=$2
+  [[ " ${fields[*]} " == *" $field "* ]] || {
+    echo "unknown field: $field" >&2
+    exit 2
+  }
+  patch=$(jq -cn --arg field "$field" --arg raw "$3" '
+    {($field): (if $raw == "true" or $raw == "false" then $raw == "true"
+                elif $raw | test("^-?[0-9]+$") then $raw | tonumber
+                else error("value must be true, false, or a whole number") end)}')
+  call SetSettings s "$patch" | jq -r '.data[0]'
+  ;;
+reset)
+  (($# == 2)) || exit 2
+  field=$2
+  [[ " ${fields[*]} " == *" $field "* ]] || {
+    echo "unknown field: $field" >&2
+    exit 2
+  }
+  patch=$(jq -cn --arg field "$field" '{($field): null}')
+  call SetSettings s "$patch" | jq -r '.data[0]'
+  ;;
+dnd)
+  (($# == 2)) || exit 2
+  [[ $2 == on || $2 == off ]] || exit 2
+  call SetDoNotDisturb b "$([[ $2 == on ]] && echo true || echo false)"
+  # The bar's DND indicator follows the state file; nudge it all the same.
+  r2-d2-shell -q r2-d2.indicators refresh || true
+  ;;
+*)
+  echo "Usage: r2-d2-notification-settings get | set FIELD VALUE | reset FIELD | dnd on|off" >&2
+  exit 2
+  ;;
+esac
