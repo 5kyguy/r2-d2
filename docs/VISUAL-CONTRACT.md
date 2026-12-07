@@ -62,7 +62,7 @@ The rendered templates use the fixed roles. Lock-screen and prompt text use `tex
 
 ## Out of scope
 
-Chromium, Brave, VS Code, Steam, Spotify, and icon themes. Cursor keeps its default color scheme. GTK 4, Kvantum, Hermes, and OpenCode take the wallpaper accent and keep their own surfaces. K-2SO is a separate project. Menu behavior stays as documented in `docs/MENU.md` and `docs/INSTALL.md`.
+Chromium, Brave, VS Code, Steam, Spotify, and icon themes. Grok Build keeps its default color scheme. GTK 4, Kvantum, Hermes, and OpenCode take the wallpaper accent and keep their own surfaces. K-2SO is a separate project. Menu behavior stays as documented in `docs/MENU.md` and `docs/INSTALL.md`.
 
 ## State
 

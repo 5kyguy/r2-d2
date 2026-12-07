@@ -1,6 +1,6 @@
 # Menu and keybindings
 
-The **R2-D2 menu** is the command bar opened on the menu tree (`bin/r2-d2-menu` runs the actions). **Super + Alt + Space**, the bar logo, and `r2-d2-menu` show the top level. Type to search every entry. Enter opens a category or runs its action. Backspace on an empty query goes up one level, and closes once it is back at the level you opened. **Super + Space** stays the app and answer bar: a matching app is selected, and a menu action that matches sits below that, above Google and, when K-2SO is installed, Ask K-2SO. File matches sit under all of that. Enter opens a PDF, image, or video in its default app, and a text file in Cursor at that line. `@path` scopes them, for example `@yavin Panel`.
+The **R2-D2 menu** is the command bar opened on the menu tree (`bin/r2-d2-menu` runs the actions). **Super + Alt + Space**, the bar logo, and `r2-d2-menu` show the top level. Type to search every entry. Enter opens a category or runs its action. Backspace on an empty query goes up one level, and closes once it is back at the level you opened. **Super + Space** stays the app and answer bar: a matching app is selected, and a menu action that matches sits below that, above Google and, when K-2SO is installed, Ask K-2SO. File matches sit under all of that. Enter opens a PDF, image, or video in its default app, and a text file in Grok Build at that line. `@path` scopes them, for example `@yavin Panel`.
 
 `r2-d2-menu <submenu>` opens that level (`install`, `system`, `screenrecord`, `setup`, and the rest). `r2-d2-menu doctor` and `r2-d2-menu webcam` still run those actions directly. Audio, Wi-Fi, Bluetooth, and power open from the top bar. Picking a webcam or a default app still uses Walker, because those lists are built when you choose them.
 
@@ -61,7 +61,7 @@ Monitor layouts are manual. **Apply** is what login and a desktop reload restore
 | **Web App** | Create a web app shortcut (`r2-d2-webapp-install`) |
 | **AppImage** | Download an AppImage from a URL into `~/Applications` and add a launcher. The icon comes from the file (`r2-d2-appimage-install`) |
 | **Development** | Node.js, Go, Python, Rust |
-| **Editor** | Cursor, VS Code, T3 Code, OpenCode, Hermes (`r2-d2-install-editor`). Cursor is installed by default. |
+| **Editor** | Grok Build, VS Code, T3 Code, OpenCode, Hermes (`r2-d2-install-editor`). Grok Build is installed by default. |
 | **K-2SO (companion)** | Install K-2SO background agent + `r2d2-mcp` (`r2-d2-install-k2so`) |
 | **Brook** | Offline music player (`r2-d2-install-brook`). **Super + M** starts it with no window, and quits it when it is already running |
 | **Dropbox** | Install Dropbox |
@@ -82,7 +82,7 @@ Package and Drop package are always listed. Every other entry appears only when 
 | **Web App** | Remove one web app |
 | **Web Apps (all)** | Remove all web apps |
 | **Development** | Remove installed Node.js, Go, Python, or Rust |
-| **Editor** | Remove installed Cursor, VS Code, T3 Code, OpenCode, or Hermes (`r2-d2-remove-editor`) |
+| **Editor** | Remove installed Grok Build, VS Code, T3 Code, OpenCode, or Hermes (`r2-d2-remove-editor`) |
 | **Dictation** | Remove Voxtype |
 | **Fingerprint** | Remove fingerprint setup |
 | **Fido2** | Remove Fido2 setup |
@@ -118,7 +118,7 @@ Bindings live under `~/.config/hypr/bindings/` (override in `bindings.lua`). The
 | **Super + Enter** | Terminal |
 | **Super + B** | Browser |
 | **Super + Alt + B** | Browser (private) |
-| **Super + I** | Cursor |
+| **Super + I** | Grok Build |
 | **Super + M** | Brook with no window, or quit it when it is running |
 | **Super + N** | Robin (file manager) |
 | **Super + C / V / X** | Copy / paste / cut |

@@ -165,7 +165,7 @@ var NODES = [
   item("install.dev.python", "install.dev", "Python", "", { run: "install.dev.python" }),
   item("install.dev.rust", "install.dev", "Rust", "", { run: "install.dev.rust" }),
 
-  item("install.editor.cursor", "install.editor", "Cursor", "󰆾", { run: "install.editor.cursor" }),
+  item("install.editor.cursor", "install.editor", "Grok Build", "󰆾", { run: "install.editor.cursor", keywords: "cursor" }),
   item("install.editor.vscode", "install.editor", "VS Code", "󰨞", { run: "install.editor.vscode" }),
   item("install.editor.t3code", "install.editor", "T3 Code", "󰆼", { run: "install.editor.t3code" }),
   item("install.editor.opencode", "install.editor", "OpenCode", "", { run: "install.editor.opencode" }),
@@ -187,7 +187,7 @@ var NODES = [
   item("remove.dev.python", "remove.dev", "Python", "", { run: "remove.dev.python", when: "remove.python" }),
   item("remove.dev.rust", "remove.dev", "Rust", "", { run: "remove.dev.rust", when: "remove.rust" }),
 
-  item("remove.editor.cursor", "remove.editor", "Cursor", "󰆾", { run: "remove.editor.cursor", when: "remove.cursor" }),
+  item("remove.editor.cursor", "remove.editor", "Grok Build", "󰆾", { run: "remove.editor.cursor", when: "remove.cursor", keywords: "cursor" }),
   item("remove.editor.vscode", "remove.editor", "VS Code", "󰨞", { run: "remove.editor.vscode", when: "remove.vscode" }),
   item("remove.editor.t3code", "remove.editor", "T3 Code", "󰆼", { run: "remove.editor.t3code", when: "remove.t3code" }),
   item("remove.editor.opencode", "remove.editor", "OpenCode", "", { run: "remove.editor.opencode", when: "remove.opencode" }),

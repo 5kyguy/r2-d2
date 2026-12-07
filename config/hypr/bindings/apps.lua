@@ -2,7 +2,7 @@
 hl.bind("SUPER + RETURN", hl.dsp.exec_cmd('uwsm-app -- xdg-terminal-exec --dir="$(r2-d2-cmd-terminal-cwd)"'), { description = "Terminal" })
 hl.bind("SUPER + B", hl.dsp.exec_cmd("r2-d2-launch-browser"), { description = "Browser" })
 hl.bind("SUPER + ALT + B", hl.dsp.exec_cmd("r2-d2-launch-browser --private"), { description = "Browser (private)" })
-hl.bind("SUPER + I", hl.dsp.exec_cmd("uwsm-app -- cursor"), { description = "Cursor" })
+hl.bind("SUPER + I", hl.dsp.exec_cmd("uwsm-app -- cursor"), { description = "Grok Build" })
 hl.bind("SUPER + N", hl.dsp.exec_cmd("uwsm-app -- robin"), { description = "Robin (file manager)" })
 hl.bind("SUPER + M", hl.dsp.exec_cmd("r2-d2-launch-brook"), { description = "Brook" })
 hl.bind("SUPER + CTRL + Y", hl.dsp.exec_cmd("r2-d2-launch-or-focus YouTube uwsm-app -- gtk-launch YouTube"), { description = "YouTube" })

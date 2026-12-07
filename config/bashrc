@@ -7,7 +7,7 @@ source ~/.config/bash/rc
 
 # Load SSH keys into agent (keychain 3.x).
 # --immediate skips the "Press Enter to initialize keys" gate that otherwise
-# blocks Cursor/IDE terminals. Start the agent first, then add each key in its
+# blocks Grok Build/IDE terminals. Start the agent first, then add each key in its
 # own invocation — keychain batches all keys into one ssh-add, which in restored
 # IDE ttys often only prompts for the first passphrase and leaves the rest unloaded.
 if command -v keychain &>/dev/null; then

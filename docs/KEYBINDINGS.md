@@ -23,7 +23,7 @@ Default Hyprland chords. They live under `config/hypr/bindings/` and are copied 
 | **Super + A** | Ask K-2SO |
 | **Super + Alt + A** | K-2SO voice |
 
-**Super + Space** searches apps and answers. File matches sit at the bottom of that list. Enter opens a PDF, image, or video in its default app, and a text file in Cursor at that line. Start a query with `@path` to scope them, for example `@yavin Panel`.
+**Super + Space** searches apps and answers. File matches sit at the bottom of that list. Enter opens a PDF, image, or video in its default app, and a text file in Grok Build at that line. Start a query with `@path` to scope them, for example `@yavin Panel`.
 
 ---
 
@@ -34,7 +34,7 @@ Default Hyprland chords. They live under `config/hypr/bindings/` and are copied 
 | **Super + Enter** | Terminal |
 | **Super + B** | Browser |
 | **Super + Alt + B** | Browser (private) |
-| **Super + I** | IDE (Cursor) |
+| **Super + I** | IDE (Grok Build) |
 | **Super + M** | Brook with no window, or quit it when it is running |
 | **Super + N** | Robin (file manager; Thunar stays as fallback) |
 | **Super + C** | Copy |

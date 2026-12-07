@@ -60,9 +60,9 @@ function parse(query, home) {
   return { dir: dir, pattern: pattern, label: label, key: dir + "\0" + pattern }
 }
 
-// Text and source open in Cursor at the line. Anything whose mime handler is
+// Text and source open in Grok Build at the line. Anything whose mime handler is
 // a real default app (PDF → zathura, images, video) opens as the file itself,
-// so Cursor does not invent a buffer named "report.pdf:1".
+// so Grok Build does not invent a buffer named "report.pdf:1".
 function openTarget(file, line) {
   var f = sh(file)
   var loc = sh(file + ":" + line)

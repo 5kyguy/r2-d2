@@ -452,7 +452,7 @@ class ThemeStateTests(unittest.TestCase):
         self.assertFalse((self.home / '.config/opencode/tui.json').exists())
         self.assertEqual(opencode.read_text(), original)
         self.assertEqual(cursor.read_text(), original_cursor,
-                         'Cursor settings must stay untouched; Cursor is off the accent schema')
+                         'Grok Build settings must stay untouched; Grok Build is off the accent schema')
         cloned = (self.home / '.config/Kvantum/r2-d2/r2-d2.kvconfig').read_text()
         self.assertIn(f'highlight.color={primary}\n', cloned)
         self.assertIn(f'link.color={primary}\n', cloned)
