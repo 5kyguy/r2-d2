@@ -8,5 +8,6 @@ backgrounds/@background
 .theme.lock
 .theme-state.*
 tests/__pycache__/
+__pycache__/
 
 font.txt

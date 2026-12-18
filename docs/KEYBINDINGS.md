@@ -66,6 +66,7 @@ Default Hyprland chords. They live under `config/hypr/bindings/` and are copied 
 | **Super + Alt + T** | Screen time panel |
 | **Super + Alt + C** | Pomodoro timer |
 | **Super + Alt + D** | Drive health panel |
+| **Super + Alt + U** | Agents usage panel |
 | **Super + Alt + W** | WatchCat dashboard |
 
 WatchCat is R2-D2's data tracker, not a package. The daemon runs `nethogs`. **Super + Alt + W** regenerates its HTML dashboard and opens it in the browser. `r2-d2-watchcat-dash <path>` writes the page without opening it. It keeps seven days of per-process totals and sends one notice when a process holds 1 MB/s for 10 seconds.

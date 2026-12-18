@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "r2-d2.agents",
+  "name": "Agents",
+  "version": "1.0.0",
+  "author": "R2-D2",
+  "description": "Usage, limits, and reset times for every AI coding subscription",
+  "kinds": [
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "BarWidget.qml"
+  },
+  "barWidget": {
+    "displayName": "Agents",
+    "description": "Rate-limit meters, reset times, and token usage for every AI subscription",
+    "category": "AI",
+    "allowMultiple": false,
+    "defaultSection": "right"
+  }
+}

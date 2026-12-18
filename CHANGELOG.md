@@ -11,6 +11,17 @@ see the [Releases page](https://github.com/5kyguy/r2-d2/releases).
 Versioning starts at 0.1.0 under R2-D2's own identity. The `v2`/`v3` tags in
 the history are Omarchy's, inherited from the fork.
 
+## [Unreleased]
+
+### Added
+
+- **Agents bar panel** (**Super + Alt + U**): rate-limit meters, reset
+  times, and token usage for the machine's AI coding subscriptions
+  (Claude, Codex, Cursor, Grok, OpenCode, Z.ai), refreshed every 15
+  minutes by `r2-d2-agent-usage-update`. An agent without numbers stays
+  hidden; one close to its limit turns the bar glyph urgent. Ported from
+  Omarchy's agents panel — see `docs/AGENTS-PANEL.md`.
+
 ## [0.1.0] - 2026-11-12
 
 First R2-D2 version: the desktop as it works today, daily-driven.
