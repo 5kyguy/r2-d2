@@ -10,7 +10,9 @@ PACKAGED_PATH=/usr/bin/timedatectl
 sudo_grants_passwordless() {
   # Match the scoped set-timezone rule; listing with the real args is awkward
   # for regex sudoers, so check that timedatectl appears under !authenticate.
-  sudo -n -l -l "$PACKAGED_PATH" 2>/dev/null | grep -q '!authenticate'
+  local listing
+  listing=$(sudo -n -l -l "$PACKAGED_PATH" 2>/dev/null || true)
+  grep -q '!authenticate' <<<"$listing"
 }
 
 require_root_timedatectl() {
