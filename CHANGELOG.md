@@ -21,6 +21,57 @@ the history are Omarchy's, inherited from the fork.
   minutes by `r2-d2-agent-usage-update`. An agent without numbers stays
   hidden; one close to its limit turns the bar glyph urgent. Ported from
   Omarchy's agents panel — see `docs/AGENTS-PANEL.md`.
+- **Personal Hyprland overrides (`~/.config/hypr/user.lua`)**: loaded last
+  from `config/hypr/hyprland.lua` and excluded from live config syncs so
+  updates leave it untouched (#19).
+- **Security policy, issue templates, and CI checks**: added `SECURITY.md`,
+  `.github/ISSUE_TEMPLATE/`, expanded `README.md` (#14), and added
+  `.github/workflows/ci.yml` covering shell, Python, TOML, Markdown, and
+  lock-PAM checks (#18).
+
+### Changed
+
+- **Release-tag update default (`boot.sh`, `r2-d2-update-git`)**: fresh
+  installs and updates now follow the latest published GitHub release tag
+  via the `/releases/latest` redirect instead of tracking `master` (avoiding
+  inherited Omarchy `v2`/`v3` tags). Set `R2D2_REF=master` (or another
+  branch/tag) to opt back in (#19).
+- **Helper count:** `bin/` now ships **249** `r2-d2-*` helpers (up from
+  241 at `v0.1.0`).
+- **Optional apps trimmed from base install**: Steam, Brave Origin, Grok
+  Build, and the default web apps are now optional from the Install menu (#11).
+- **Timezone preserves `archinstall` selection**: `timezones.sh` keeps the
+  chosen timezone instead of hardcoding `Asia/Kolkata`, falling back to
+  `tzupdate` only when unset or UTC (#6).
+- **Hardware gating**: `keyd`'s ZBook Copilot remap (`zbook-copilot`),
+  `makima` (gated on `KEY_F23`), and CPU microcode (`amd-ucode` /
+  `intel-ucode`) now install conditionally; non-ZBook installs warn in
+  preflight (#17).
+
+### Fixed
+
+- **LUKS-gated autologin and keyring backup**: SDDM autologin and the
+  passwordless `Default_keyring` apply only on LUKS-encrypted roots;
+  non-LUKS systems use a normal login screen and keep their existing login
+  keyring. Existing `Default_Keyring` files are backed up with a timestamp
+  and custom default keyrings are preserved (#13).
+- **Idle lock enabled by default on fresh installs** via
+  `~/.local/state/r2-d2/toggles/idle-lock` with a one-time marker so opting
+  out persists across reinstalls (#16).
+- **Pre-launch security and hardening**: hardened lock-screen PAM,
+  first-run sudoers, temp paths, clipboard history mode (#6, #7), K-2SO
+  `open_application` and user `mcp.toml` (#15), and update hooks / orphan
+  removal / Limine cmdline / git reinstall (#12).
+- **Safer bootstrap, downloads, and sync**: `boot.sh` backs up
+  `/etc/pacman.d/mirrorlist` once to `mirrorlist.pre-r2d2`, clones into a
+  temp dir, and moves prior checkouts to `r2-d2.pre-boot.<ts>`;
+  `r2-d2-config-sync-live` backs up changed files to
+  `~/.local/state/r2-d2/config-backups/<timestamp>/`; Robin and
+  den-den-mushi install via direct release `SHA256SUMS` downloads (no API
+  quota or `jq`); WatchCat and Screen Time user services enable on fresh
+  installs; `k2so` installs under `~/.local` (#19).
+- **Shell UI accessibility and polling**: improved `FileView`/bar-hidden
+  handling and bar button `Accessible.name`/`Accessible.role` defaults (#8).
 
 ## [0.1.0] - 2026-11-12
 
