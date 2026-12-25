@@ -159,6 +159,9 @@ var NODES = [
   item("install.brook", "install", "Brook", "󰝚", { run: "install.brook", keywords: "music player" }),
   item("install.dropbox", "install", "Dropbox", "󰒲", { run: "install.dropbox" }),
   item("install.tailscale", "install", "Tailscale", "󰒲", { run: "install.tailscale" }),
+  item("install.steam", "install", "Steam", "󰓓", { run: "install.steam" }),
+  item("install.brave", "install", "Brave Origin", "󰖟", { run: "install.brave", keywords: "browser" }),
+  item("install.default-webapps", "install", "Default Web Apps", "", { run: "install.default-webapps", keywords: "whatsapp youtube x telegram" }),
 
   item("install.dev.node", "install.dev", "Node.js", "", { run: "install.dev.node" }),
   item("install.dev.go", "install.dev", "Go", "", { run: "install.dev.go" }),
