@@ -3,7 +3,7 @@
 # Shell: shellcheck. TOML: taplo lint.
 #
 # By default only shellcheck "warning" and "error" are shown. For full lint (info/style too):
-#   SHELLCHECK_SEVERITY=style ./tests/1-run-lint.sh
+#   SHELLCHECK_SEVERITY=style ./scripts/1-run-lint.sh
 set -e
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

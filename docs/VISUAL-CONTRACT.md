@@ -100,7 +100,7 @@ token=
 
 The token is the Cloudflare secret `THEME_PUBLISH_TOKEN` on the `portfolio-theme` worker. Create or rotate it with `wrangler secret put THEME_PUBLISH_TOKEN` from `portfolio/`, then replace the local `token=` value. Revoke access by putting a new secret or deleting it; the previous token stops working on the next request. Do not print the token, commit it, or put it in a browser bundle.
 
-The publisher writes the newest desired document, holds one lock, and retries only that latest body. After a successful write it reads the public endpoint and records the revision in `theme-publish.confirmed`. An older retry cannot replace a newer revision. Network and authentication failures are logged in the state directory without the token. The initial worker route and the first live token still need SkyGuy's approval before this desktop starts publishing.
+The publisher writes the newest desired document, holds one lock, and retries only that latest body. After a successful write it reads the public endpoint and records the revision in `theme-publish.confirmed`. An older retry cannot replace a newer revision. Network and authentication failures are logged in the state directory without the token.
 
 ## Verification
 
