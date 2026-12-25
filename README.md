@@ -30,8 +30,8 @@ Running `boot.sh` clones this repository to `~/.local/share/r2-d2` (the latest p
 - **Timezone:** keeps the timezone chosen during `archinstall` and falls back to `tzupdate` only when it is unset or `UTC`/`Etc/UTC`.
 - **Desktop config:** copies managed dotfiles into `~/.config/` and `~/.bashrc`. Personal Hyprland overrides in `~/.config/hypr/user.lua` are loaded last and are never overwritten by updates.
 - **Input:** configures `keyd` (Caps Lock mapped to Left Super) and installs the Copilot remap `/etc/keyd/zbook-copilot` only on HP ZBook machines. `makima` (Copilot key mapped to the R2-D2 menu) is installed only when a keyboard reports `KEY_F23`.
-- **Networking:** switches networking to NetworkManager, retiring `iwd` and stock `systemd-networkd` files.
-- **User services:** enables the idle lock once on fresh installs via `~/.local/state/r2-d2/toggles/idle-lock`, and enables `r2-d2-watchcat.service` and `r2-d2-screentime.service`. It also downloads the Voxtype `small.en` model and starts `voxtype.service`, and enables `r2-d2-battery-monitor.timer` on machines with a battery plus `elephant` on first login. When K-2SO is installed, `k2so` is installed under `~/.local` (`~/.local/bin/k2so`) and enabled.
+- **Networking:** switches to NetworkManager, retiring `iwd` and stock `systemd-networkd` files.
+- **User services:** enables the idle lock (`hypridle`) once on fresh installs via `~/.local/state/r2-d2/toggles/idle-lock` (preserving opt-outs on reinstall), and enables `r2-d2-watchcat.service` and `r2-d2-screentime.service`. It also downloads the Voxtype `small.en` model and starts `voxtype.service`, and enables `r2-d2-battery-monitor.timer` on machines with a battery plus `elephant` on first login. When K-2SO is installed, `k2so` is installed under `~/.local` (`~/.local/bin/k2so`) and enabled.
 
 ## Recovery and rollback
 
