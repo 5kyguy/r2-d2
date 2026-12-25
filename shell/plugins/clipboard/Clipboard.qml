@@ -17,6 +17,9 @@ Item {
   property bool clearConfirmOpen: false
   property var history: []
 
+  // History is stored at $XDG_STATE_HOME/r2-d2/clipboard-history.json with mode 0600.
+  // Clear it with Shift+Delete in the picker, or delete that file (and
+  // clipboard-images/ next to it if you also want captured images gone).
   property string historyPath: (Quickshell.env("XDG_STATE_HOME") || (Quickshell.env("HOME") + "/.local/state")) + "/r2-d2/clipboard-history.json"
   property string captureScript: root.omarchyPath + "/shell/plugins/clipboard/capture.sh"
   // Shares the [menu] surface tokens — themes that style the menu also
@@ -70,6 +73,10 @@ Item {
   function loadHistory(raw) {
     root.history = ClipboardHistory.parseHistory(raw)
     if (root.opened) root.rebuildDisplay()
+  }
+
+  function restrictHistoryMode() {
+    Quickshell.execDetached(["chmod", "600", root.historyPath])
   }
 
   function saveHistory() {
@@ -238,7 +245,10 @@ Item {
     Quickshell.execDetached([root.omarchyPath + "/bin/r2-d2-clipboard-open", "--history-index", String(row.historyIndex)])
   }
 
-  Component.onCompleted: initProc.running = true
+  Component.onCompleted: {
+    root.restrictHistoryMode()
+    initProc.running = true
+  }
 
   ListModel { id: displayModel }
 
@@ -253,8 +263,12 @@ Item {
     watchChanges: true
     atomicWrites: true
     printErrors: false
-    onLoaded: root.loadHistory(text())
+    onLoaded: {
+      root.loadHistory(text())
+      root.restrictHistoryMode()
+    }
     onLoadFailed: root.loadHistory("[]")
+    onSaved: root.restrictHistoryMode()
     onFileChanged: reload()
   }
 
