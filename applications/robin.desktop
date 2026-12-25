@@ -2,7 +2,7 @@
 Type=Application
 TryExec=robin
 Exec=robin %f
-Icon=system-file-manager
+Icon=robin
 Terminal=false
 Categories=System;FileTools;FileManager;
 Name=Robin

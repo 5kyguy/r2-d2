@@ -11,11 +11,21 @@ see the [Releases page](https://github.com/5kyguy/r2-d2/releases).
 Versioning starts at 0.1.0 under R2-D2's own identity. The `v2`/`v3` tags in
 the history are Omarchy's, inherited from the fork.
 
-## [Unreleased]
+## [0.2.1] - 2026-12-25
+
+### Added
+
+- **Robin icon**: `applications/icons/robin.png` ships with the desktop entries, and `robin.desktop` uses `Icon=robin` instead of the stock `system-file-manager` glyph.
+
+### Changed
+
+- **`inotify-tools` in the base install**: fresh installs get `inotifywait` so local plugin hot reload works (#23).
 
 ### Fixed
 
-- **Git and XCompose identity**: fresh installs prompt for name and email, store them in `~/.config/git/user`, and include that file from the shipped git config instead of a hardcoded identity.
+- **Git and XCompose identity**: fresh installs prompt for name and email, store them in `~/.config/git/user`, and include that file from the shipped git config instead of a hardcoded identity (#22).
+- **Shell UI on Quickshell 0.3.2**: CPU, memory, and temperature bar widgets load live values; the power panel stays closed on machines without a battery; den-den-mushi settings rows show a dash while the daemon is down; the command bar treats empty `hyprctl clients` output as an empty window list (#23).
+- **den-den-mushi controls**: `r2-d2-notification-settings` talks to `com.skyguy.DenDenMushi` first and falls back to `org.freedesktop.Notifications` for v0.3.0 and older; a failed DND toggle now errors instead of showing a success toast; the shipped stylesheet and theme template match den-den-mushi `main` (#24).
 
 ## [0.2.0] - 2026-12-25
 
