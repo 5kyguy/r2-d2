@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-R2-D2 is a personal Arch Linux configuration repository. Once tagged `vX.Y.Z` releases are published, security fixes target the latest tagged release and `master`.
+R2-D2 is a personal Arch Linux configuration repository. Tagged `vX.Y.Z` releases are published, and security fixes target the latest tagged release and `master`.
 
 | Version | Supported |
 | --- | --- |

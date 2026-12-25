@@ -28,7 +28,8 @@ Running `boot.sh` clones this repository to `~/.local/share/r2-d2` and configure
 - **Login and autologin:** enables SDDM with the `r2-d2` theme and writes `/etc/sddm.conf.d/autologin.conf` when that file is not already present, along with a passwordless `Default_keyring` for auto-unlock.
 - **Firewall:** on first login, installs and enables `ufw` (`default deny incoming`, `default allow outgoing`, LocalSend `53317/tcp` and `53317/udp`, Docker DNS on `172.16.0.0/12` to `172.17.0.1:53`) and applies `ufw-docker`.
 - **Timezone:** sets the timezone to `Asia/Kolkata`.
-- **User services and desktop config:** copies managed dotfiles into `~/.config/` and `~/.bashrc`, configures `keyd` (Caps Lock mapped to Left Super, plus Copilot key remaps) and `makima` (Copilot key mapped to the R2-D2 menu), switches networking to NetworkManager (retiring `iwd` and stock `systemd-networkd` files), downloads the Voxtype `small.en` model and starts `voxtype.service`, and enables `r2-d2-battery-monitor.timer` on machines with a battery plus `elephant` on first login. `k2so` is enabled when K-2SO is installed.
+- **Desktop config and input:** copies managed dotfiles into `~/.config/` and `~/.bashrc`, configures `keyd` (Caps Lock mapped to Left Super, plus Copilot key remaps) and `makima` (Copilot key mapped to the R2-D2 menu), and switches networking to NetworkManager (retiring `iwd` and stock `systemd-networkd` files).
+- **User services:** downloads the Voxtype `small.en` model and starts `voxtype.service`, and enables `r2-d2-battery-monitor.timer` on machines with a battery plus `elephant` on first login. `k2so` is enabled when K-2SO is installed.
 
 ## Recovery and rollback
 
