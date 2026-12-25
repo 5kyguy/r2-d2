@@ -6,6 +6,82 @@ echo -e "\e[32mUpdate R2-D2\e[0m"
 
 r2-d2-update-time
 
+# Updates follow the newest published R2-D2 release (the GitHub "latest"
+# release, currently v0.1.0) and leave the checkout detached at that tag.
+# The inherited Omarchy v2/v3 tags sort higher, so never pick by version
+# order. R2D2_REF=master opts in to the master branch; any other R2D2_REF
+# names a branch or tag to follow.
+ref="${R2D2_REF:-}"
+if [[ -z $ref ]]; then
+  latest_url=$(curl -fsSL -o /dev/null -w '%{url_effective}' https://github.com/5kyguy/r2-d2/releases/latest || true)
+  if [[ $latest_url == */releases/tag/* ]]; then
+    ref="${latest_url##*/releases/tag/}"
+  fi
+fi
+
+head_branch=$(git -C "$R2D2_PATH" symbolic-ref --quiet --short HEAD || true)
+
+if [[ -z $ref ]]; then
+  echo "Could not find the latest R2-D2 release; staying on the current checkout."
+  if [[ $head_branch != master ]]; then
+    exit 0
+  fi
+  ref=master
+fi
+
+branch=
+
+# Switch to a branch or detached tag, carrying uncommitted changes (theme
+# renders leave the checkout dirty) across the switch.
+switch_to() {
+  local target=$1 to_branch=$2 stashed=0
+
+  if ! git -C "$R2D2_PATH" diff --quiet || ! git -C "$R2D2_PATH" diff --cached --quiet; then
+    git -C "$R2D2_PATH" stash push -q -m r2-d2-update-git
+    stashed=1
+  fi
+
+  if [[ -n $to_branch ]]; then
+    git -C "$R2D2_PATH" checkout -q -B "$to_branch" "$target"
+  else
+    git -C "$R2D2_PATH" checkout -q --detach "$target"
+  fi
+
+  if ((stashed)) && ! git -C "$R2D2_PATH" stash pop -q; then
+    echo "Local changes did not reapply cleanly; resolve them or run: git -C $R2D2_PATH stash pop" >&2
+    return 1
+  fi
+}
+
+if [[ $ref == master ]]; then
+  # Coming back from a detached release tag: reattach to master first.
+  if [[ $head_branch != master ]]; then
+    git -C "$R2D2_PATH" fetch -q origin master
+    if git -C "$R2D2_PATH" show-ref --verify --quiet refs/heads/master; then
+      switch_to master master
+    else
+      switch_to origin/master master
+    fi
+  fi
+else
+  if git -C "$R2D2_PATH" fetch -q origin "+refs/heads/$ref:refs/remotes/origin/$ref" 2>/dev/null; then
+    branch=$ref
+    if [[ $head_branch != "$branch" ]]; then
+      switch_to "origin/$ref" "$branch"
+    fi
+  else
+    git -C "$R2D2_PATH" fetch -q --tags --force origin
+    if ! git -C "$R2D2_PATH" rev-parse -q --verify "refs/tags/$ref^{commit}" >/dev/null; then
+      echo "R2-D2 ref $ref not found; staying on the current checkout." >&2
+      exit 1
+    fi
+    if [[ $(git -C "$R2D2_PATH" rev-parse "HEAD^{commit}") != $(git -C "$R2D2_PATH" rev-parse "refs/tags/$ref^{commit}") || -n $head_branch ]]; then
+      switch_to "refs/tags/$ref"
+    fi
+    exit 0
+  fi
+fi
+
 # Theme renders leave this checkout dirty. pull --autostash replays them after
 # the fetch. A file this update deleted cannot be replayed; keep the deletion
 # instead of stopping with an unresolved merge.
