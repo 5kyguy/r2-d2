@@ -7,6 +7,7 @@ BarWidget {
   moduleName: "r2-d2.memory"
 
   property string label: "  --%"
+  property int percent: -1
   readonly property bool barShown: !root.bar || root.bar.barHidden !== true
   implicitWidth: button.implicitWidth
   implicitHeight: button.implicitHeight
@@ -17,6 +18,7 @@ BarWidget {
     bar: root.bar
     text: root.label
     tooltipText: "Memory"
+    accessibleName: root.percent < 0 ? "Memory unavailable" : "Memory " + root.percent + "%"
     horizontalMargin: 6
     onPressed: function() {
       if (root.bar) root.bar.run("r2-d2-launch-tui btop")
@@ -34,13 +36,14 @@ BarWidget {
     }
     var pct = 0
     if (total > 0) pct = Math.trunc((total - available) * 100 / total)
+    root.percent = pct
     root.label = "  " + pct + "%"
   }
 
   FileView {
     id: memFile
     path: "/proc/meminfo"
-    preload: false
+    preload: true
     printErrors: false
     onLoaded: root.applyMeminfo(text())
   }

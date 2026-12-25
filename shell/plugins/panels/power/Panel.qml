@@ -132,6 +132,19 @@ Panel {
     return modeLabel()
   }
 
+  // Desktops without a battery have nothing to show here. Refuse to open
+  // instead of opening and closing again from onOpenedChanged, which made
+  // Qt report a binding loop on `opened`.
+  function open() {
+    if (!batteryPresent) return
+    controller.show()
+  }
+
+  function toggle() {
+    if (!batteryPresent) return
+    controller.open ? close() : open()
+  }
+
   function refresh() {
     if (!batteryPresent) return
 
@@ -188,7 +201,7 @@ Panel {
   onOpenedChanged: {
     if (opened) {
       if (!batteryPresent) {
-        close()
+        Qt.callLater(root.close)
         return
       }
 

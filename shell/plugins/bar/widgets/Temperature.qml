@@ -7,6 +7,7 @@ BarWidget {
   moduleName: "r2-d2.temperature"
 
   property string label: "--°C"
+  property int degrees: -1
   readonly property bool barShown: !root.bar || root.bar.barHidden !== true
   property string sensorPath: ""
   property bool scanning: false
@@ -43,6 +44,7 @@ BarWidget {
     bar: root.bar
     text: root.label
     tooltipText: "Temperature"
+    accessibleName: root.degrees < 0 ? "Temperature unavailable" : "Temperature " + root.degrees + "°C"
     horizontalMargin: 6
     onPressed: function() {
       if (root.bar) root.bar.run("r2-d2-launch-tui btop")
@@ -52,7 +54,8 @@ BarWidget {
   function applyTemp(raw) {
     var milli = parseInt(String(raw || "").trim(), 10)
     if (!isFinite(milli)) return
-    root.label = Math.trunc(milli / 1000) + "°C"
+    root.degrees = Math.trunc(milli / 1000)
+    root.label = root.degrees + "°C"
   }
 
   function readProbe() {
@@ -171,6 +174,7 @@ BarWidget {
       root.chooseSensor(root.bestZonePath)
     } else {
       root.sensorPath = ""
+      root.degrees = -1
       root.label = "--°C"
       root.scheduleScanRetry()
     }
@@ -296,7 +300,7 @@ BarWidget {
 
   FileView {
     id: scanFile
-    preload: false
+    preload: true
     printErrors: false
     onLoaded: Qt.callLater(root.onScanLoaded)
     onLoadFailed: Qt.callLater(root.onScanFailed)
@@ -304,7 +308,7 @@ BarWidget {
 
   FileView {
     id: tempFile
-    preload: false
+    preload: true
     printErrors: false
     onLoaded: root.applyPoll(text())
     onLoadFailed: {

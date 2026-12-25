@@ -7,7 +7,7 @@ echo -e "\e[32mUpdate R2-D2\e[0m"
 r2-d2-update-time
 
 # Updates follow the newest published R2-D2 release (the GitHub "latest"
-# release, currently v0.1.0) and leave the checkout detached at that tag.
+# release) and leave the checkout detached at that tag.
 # The inherited Omarchy v2/v3 tags sort higher, so never pick by version
 # order. R2D2_REF=master opts in to the master branch; any other R2D2_REF
 # names a branch or tag to follow.

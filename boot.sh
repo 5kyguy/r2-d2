@@ -50,7 +50,7 @@ while ! sudo pacman -Syu --noconfirm --needed git; do
 done
 
 # Fresh installs land on the newest published R2-D2 release (the GitHub
-# "latest" release, currently v0.1.0). The inherited Omarchy v2/v3 tags sort
+# "latest" release). The inherited Omarchy v2/v3 tags sort
 # higher, so never pick a tag by version order. R2D2_REF=master opts in to
 # the master branch; any other R2D2_REF checks out that branch or tag.
 repo_url="https://github.com/5kyguy/r2-d2.git"

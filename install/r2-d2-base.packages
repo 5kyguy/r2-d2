@@ -53,6 +53,7 @@ hyprpicker
 hyprsunset
 imagemagick
 inetutils
+inotify-tools
 inxi
 jq
 just

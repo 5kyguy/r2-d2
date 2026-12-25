@@ -245,7 +245,6 @@ ShellRoot {
       omarchyPath: shell.omarchyPath
       barWidgetRegistry: shell.barWidgetRegistry
       barConfig: shell.barConfig
-      shell: shell
       manifest: shell.barManifestFor(shell.defaultBarId)
     }
   }
