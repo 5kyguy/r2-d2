@@ -108,9 +108,7 @@ else
     trap 'rm -f "$fido2_tmp"' EXIT
 
     if pamu2fcfg >"$fido2_tmp"; then
-      sudo mv "$fido2_tmp" /etc/fido2/fido2
-      sudo chmod 600 /etc/fido2/fido2
-      trap - EXIT
+      sudo install -m 600 -o root -g root "$fido2_tmp" /etc/fido2/fido2
       print_success "FIDO2 device registered successfully!"
     else
       print_error "\nFIDO2 registration failed. Please try again."
