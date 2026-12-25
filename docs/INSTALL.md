@@ -106,7 +106,7 @@ If you want all default configs reset, use `r2-d2-reinstall-configs`. If you wan
 - **robin.sh** — Install the Robin file manager from GitHub releases (`r2-d2-install-robin`)
 - **fonts.sh** — Copy `r2-d2.ttf` and `manrope-variable.ttf` to `~/.local/share/fonts`, run fc-cache
 - **icons.sh** — Copy bundled icons to `~/.local/share/applications/icons`
-- **webapps.sh** — Create web app shortcuts (WhatsApp, YouTube, X, Telegram) in the default browser (Brave Origin)
+- **webapps.sh** — No-op. WhatsApp, YouTube, X, and Telegram are optional from Install → Default Web Apps (`r2-d2-install-default-webapps`)
 - **tuis.sh** — Installs no TUI shortcuts
 
 **Phase 3 — Config** (`install/config/all.sh`)
@@ -122,7 +122,7 @@ If you want all default configs reset, use `r2-d2-reinstall-configs`. If you wan
 - **increase-file-watchers** — Dev tooling (inotify limits)
 - **detect-keyboard-layout, xcompose** — Input
 - **docker.sh, flatpak.sh** — Container/flatpak config
-- **mimetypes.sh** — Refresh applications (copies repo `applications/*.desktop`), default apps (Brave Origin, Zathura, Robin, Nano); terminal order from `default/config/xdg-terminals.list`. Change text, PDF, image, and video handlers later from Setup → Default apps
+- **mimetypes.sh** — Refresh applications (copies repo `applications/*.desktop`), default apps (Chromium, or Brave Origin when it is installed; Zathura, Robin, Nano); terminal order from `default/config/xdg-terminals.list`. Change text, PDF, image, and video handlers later from Setup → Default apps
 - **walker-elephant.sh, fast-shutdown.sh, input-group.sh** (plocate DB: run `r2-d2-update-locate` when needed)
 - **oomd.sh** — Enable systemd-oomd for `app.slice` only
 - **zram.sh** — zram drop-in, and disable zswap in front of zram

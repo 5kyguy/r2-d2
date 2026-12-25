@@ -1,0 +1,11 @@
+#!/bin/bash
+
+# Install Brave Origin and make it the default browser.
+# Usually called via Install > Brave Origin in the R2-D2 menu.
+
+echo -e "Installing Brave Origin...\n"
+r2-d2-pkg-aur-add brave-origin-nightly-bin || exit 1
+
+xdg-settings set default-web-browser brave-origin-nightly.desktop
+xdg-mime default brave-origin-nightly.desktop x-scheme-handler/http
+xdg-mime default brave-origin-nightly.desktop x-scheme-handler/https

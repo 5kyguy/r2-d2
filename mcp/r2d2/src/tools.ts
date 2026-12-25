@@ -7,6 +7,27 @@ function textResult(text: string) {
   return { content: [{ type: "text" as const, text }] };
 }
 
+const SAFE_DESKTOP_ID = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
+
+function isSafeDesktopId(value: string): boolean {
+  return SAFE_DESKTOP_ID.test(value) && !value.includes("..") && !value.startsWith("-");
+}
+
+function desktopIdSchema(label: string) {
+  return z
+    .string()
+    .refine(isSafeDesktopId, `${label} must be a desktop entry basename`)
+    .describe(label);
+}
+
+function desktopLaunchId(desktopId: string): string {
+  return desktopId.endsWith(".desktop") ? desktopId : `${desktopId}.desktop`;
+}
+
+function defaultWindowPattern(desktopId: string): string {
+  return desktopId.endsWith(".desktop") ? desktopId.slice(0, -".desktop".length) : desktopId;
+}
+
 interface ToolDef {
   description: string;
   schema: Record<string, z.ZodTypeAny>;
@@ -75,17 +96,27 @@ const TOOL_REGISTRY: Record<string, ToolDef> = {
     handler: async ({ confirm }) => runR2d2Script("system_shutdown", [], Boolean(confirm)),
   },
   open_application: {
-    description: "Launch or focus an application by window pattern",
+    description: "Launch or focus an application by desktop ID",
     schema: {
-      window_pattern: z.string().describe("Window class or title pattern"),
-      launch_command: z.string().optional().describe("Optional launch command override"),
+      desktop_id: desktopIdSchema("Desktop entry ID, e.g. YouTube or org.gnome.Nautilus"),
+      window_pattern: desktopIdSchema("Optional window class or title pattern").optional(),
     },
-    handler: async ({ window_pattern, launch_command }) => {
-      const args = [String(window_pattern)];
-      if (launch_command) {
-        args.push(String(launch_command));
+    handler: async ({ desktop_id, window_pattern }) => {
+      const desktopId = String(desktop_id);
+      if (!isSafeDesktopId(desktopId)) {
+        throw new Error("Invalid desktop_id");
       }
-      return runR2d2Script("launch_or_focus", args);
+      if (window_pattern !== undefined && !isSafeDesktopId(String(window_pattern))) {
+        throw new Error("Invalid window_pattern");
+      }
+      const pattern = window_pattern ? String(window_pattern) : defaultWindowPattern(desktopId);
+      return runR2d2Script("launch_or_focus", [
+        pattern,
+        "uwsm-app",
+        "--",
+        "gtk-launch",
+        desktopLaunchId(desktopId),
+      ]);
     },
   },
   theme_set_accent: {

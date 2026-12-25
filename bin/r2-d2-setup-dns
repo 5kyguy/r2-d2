@@ -25,7 +25,9 @@ provider_from_arg() {
 }
 
 sudo_grants_passwordless() {
-  sudo -n -l -l "$PACKAGED_PATH" "$@" 2>/dev/null | grep -q '!authenticate'
+  local listing
+  listing=$(sudo -n -l -l "$PACKAGED_PATH" "$@" 2>/dev/null || true)
+  grep -q '!authenticate' <<<"$listing"
 }
 
 require_root() {

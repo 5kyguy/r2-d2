@@ -354,6 +354,9 @@ run_action() {
   install.brook) present_terminal r2-d2-install-brook ;;
   install.dropbox) present_terminal r2-d2-install-dropbox ;;
   install.tailscale) present_terminal r2-d2-install-tailscale ;;
+  install.steam) present_terminal r2-d2-install-steam ;;
+  install.brave) present_terminal r2-d2-install-brave ;;
+  install.default-webapps) present_terminal r2-d2-install-default-webapps ;;
   install.dev.node) present_terminal "r2-d2-install-dev-env node" ;;
   install.dev.go) present_terminal "r2-d2-install-dev-env go" ;;
   install.dev.python) present_terminal "r2-d2-install-dev-env python" ;;

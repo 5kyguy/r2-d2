@@ -24,7 +24,7 @@ This document lists what is installed during the R2-D2 install and what can be i
 | ------ | ---- |
 | **fonts.sh** | Copies **r2-d2.ttf** and **manrope-variable.ttf** from `default/config/` to `~/.local/share/fonts`, runs `fc-cache`. |
 | **icons.sh** | Copies bundled PNG icons to `~/.local/share/applications/icons`. |
-| **webapps.sh** | Web app shortcuts in the default browser (Brave Origin): **WhatsApp**, **YouTube**, **X**, **Telegram**. |
+| **webapps.sh** | No-op. The **WhatsApp**, **YouTube**, **X**, and **Telegram** web apps are optional (`r2-d2-install-default-webapps`). |
 | **tuis.sh** | Installs no TUI shortcuts. |
 
 ### 1.4 Config – keyboard (keyd)
@@ -55,7 +55,7 @@ This document lists what is installed during the R2-D2 install and what can be i
 
 ## 2. Base packages by purpose (`install/r2-d2-base.packages`)
 
-The following lists every package in **`install/r2-d2-base.packages`**, grouped by purpose. Total: **145** packages (pacman only; AUR base via `install/r2-d2-base.aur.packages`). CPU microcode is installed separately by `install/config/hardware/microcode.sh`.
+The following lists every package in **`install/r2-d2-base.packages`**, grouped by purpose. Total: **144** packages (pacman only; AUR base via `install/r2-d2-base.aur.packages`). CPU microcode is installed separately by `install/config/hardware/microcode.sh`.
 
 ### System and base
 
@@ -103,7 +103,7 @@ file-roller, webp-pixbuf-loader, udiskie
 
 ### Browsers and default apps
 
-**Brave Origin** (AUR package `brave-origin-nightly-bin`) is the default browser, including web apps. `chromium` stays installed as a spare and is not used by the desktop.
+`chromium` is the default browser on a fresh install. **Brave Origin** (AUR package `brave-origin-nightly-bin`) is optional (`r2-d2-install-brave`) and becomes the default browser when installed from the menu.
 
 ### Containers and Docker
 
@@ -139,7 +139,7 @@ Robin is the file manager and media viewer (Rust + Slint, the R2-D2 theme). `r2-
 
 ### Apps and tools (user-facing)
 
-qalculate-gtk, gnome-themes-extra, kvantum-qt5, zathura, zathura-pdf-mupdf, pinta, kdenlive, obs-studio, steam
+qalculate-gtk, gnome-themes-extra, kvantum-qt5, zathura, zathura-pdf-mupdf, pinta, kdenlive, obs-studio
 
 Omaroll is gone; Robin is the image and video viewer. Screenshots open in Tensaku (`tensaku-bin` on the AUR list).
 
@@ -161,7 +161,7 @@ plocate, whois, unzip, exfatprogs, fuse2, wtype
 
 ### AUR base (`install/r2-d2-base.aur.packages`)
 
-brave-origin-nightly-bin, cursor-bin, walker, elephant, hyprland-preview-share-picker-git, limine-mkinitcpio-hook, limine-snapper-sync, localsend, python-terminaltexteffects, tensaku-bin, tzupdate, ufw-docker, voxtype-bin, xdg-terminal-exec, yaru-icon-theme, yay
+walker, elephant, hyprland-preview-share-picker-git, limine-mkinitcpio-hook, limine-snapper-sync, localsend, python-terminaltexteffects, tensaku-bin, tzupdate, ufw-docker, voxtype-bin, xdg-terminal-exec, yaru-icon-theme, yay
 
 elephant-desktopapplications, elephant-websearch, elephant-menus, elephant-symbols, elephant-clipboard, elephant-calc, elephant-providerlist, elephant-files, elephant-runner, elephant-bluetooth, elephant-todo, elephant-unicode
 
@@ -175,14 +175,17 @@ Everything below is **optional** from the menu (Install → …). No pacman pack
 | ---------- | ---- |
 | **Package** | `r2-d2-pkg-install` — pick any package from official repos. |
 | **AUR** | `r2-d2-pkg-aur-install` — pick any package from AUR. |
-| **Web App** | `r2-d2-webapp-install` — create a web app shortcut (any URL). Default install already adds WhatsApp, YouTube, X, Telegram. |
+| **Web App** | `r2-d2-webapp-install` — create a web app shortcut (any URL). |
 | **AppImage** | `r2-d2-appimage-install` — name and URL. Saves to `~/Applications` and uses the icon inside the AppImage. |
 | **Development** | Node.js, Go, Python, Rust. |
-| **Editor** | Grok Build, VS Code, T3 Code, OpenCode, Hermes. Grok Build is installed by default. Remove lists only editors that are installed. Removing Grok Build or Voxtype stays off on later updates until you install that one again. Installing K-2SO still installs OpenCode when it is missing. |
+| **Editor** | Grok Build, VS Code, T3 Code, OpenCode, Hermes. Grok Build is optional. Remove lists only editors that are installed. Removing Grok Build or Voxtype stays off on later updates until you install that one again. Installing K-2SO still installs OpenCode when it is missing. |
 | **K-2SO (companion)** | Install K-2SO background agent, clone/build from GitHub, enable `k2so.service` (`r2-d2-install-k2so`). |
 | **Brook** | `r2-d2-install-brook` — offline music player from GitHub releases. The AppImage goes in `~/Applications`. **Super + M** starts it with no window, and quits it when it is already running. **Update → Brook** runs `brook --update`. |
 | **Dropbox** | `r2-d2-install-dropbox` |
 | **Tailscale** | `r2-d2-install-tailscale` |
+| **Steam** | `r2-d2-install-steam` |
+| **Brave Origin** | `r2-d2-install-brave` — installs `brave-origin-nightly-bin` and makes it the default browser. |
+| **Default Web Apps** | `r2-d2-install-default-webapps` — WhatsApp, YouTube, X, and Telegram shortcuts. |
 
 Background/wallpaper and accent theme are set via the background selector (**Super + Ctrl + Space**), not via the Install menu.
 
@@ -190,13 +193,13 @@ Background/wallpaper and accent theme are set via the background selector (**Sup
 
 ## 4. Summary
 
-- **Base pacman packages:** 145 (from `install/r2-d2-base.packages`).
-- **Base AUR packages:** 29 (from `install/r2-d2-base.aur.packages`) — browsers, walker/elephant stack, limine helpers, localsend, tensaku, voxtype, xdg-terminal-exec, yay, and related AUR-only deps.
+- **Base pacman packages:** 144 (from `install/r2-d2-base.packages`).
+- **Base AUR packages:** 27 (from `install/r2-d2-base.aur.packages`) — walker/elephant stack, limine helpers, localsend, tensaku, voxtype, xdg-terminal-exec, yay, and related AUR-only deps.
 - **Robin:** file manager and media viewer, installed from GitHub releases by `r2-d2-install-robin`.
 - **SSH:** `openssh` installed; `sshd` not enabled by default.
 - **Conditional:** amd-ucode / intel-ucode (CPU vendor); vulkan-radeon (AMD GPU); makima-bin (Copilot KEY_F23); limine-snapper-sync + limine-mkinitcpio-hook also applied from login when limine is present.
-- **Default web apps:** 4 (WhatsApp, YouTube, X, Telegram).
-- **Default editors:** Grok Build (AUR `cursor-bin`, the pre-rename package name).
-- **Menu-installable:** Package (any), AUR (any), Web App, AppImage, Development runtimes, Editor (Grok Build, VS Code, T3 Code, OpenCode, Hermes), K-2SO, Brook, Dropbox, Tailscale.
+- **Optional web apps:** WhatsApp, YouTube, X, Telegram (`r2-d2-install-default-webapps`).
+- **Optional editors:** Grok Build (AUR `cursor-bin`, the pre-rename package name), VS Code, T3 Code, OpenCode, Hermes.
+- **Menu-installable:** Package (any), AUR (any), Web App, AppImage, Development runtimes, Editor (Grok Build, VS Code, T3 Code, OpenCode, Hermes), K-2SO, Brook, Dropbox, Tailscale, Steam, Brave Origin, Default Web Apps.
 
 Use this list to adjust `install/r2-d2-base.packages` and menu entries when moving items between defaults and optionals.

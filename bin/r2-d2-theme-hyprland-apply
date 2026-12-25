@@ -30,6 +30,15 @@ if [[ $accent != \#* ]]; then
   accent="#$accent"
 fi
 
+active_border=""
+inactive_border=""
+group_active_c1=""
+group_active_c2=""
+group_inactive=""
+group_locked_c1=""
+group_locked_c2=""
+group_locked_inactive=""
+
 eval "$(
   python3 - "$accent" "$PALETTE" <<'PY'
 import re

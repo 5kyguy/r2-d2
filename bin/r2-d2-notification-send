@@ -171,7 +171,7 @@ fi
 notify_cmd=(
   busctl --user -- call
   org.freedesktop.Notifications /org/freedesktop/Notifications
-  org.freedesktop.Notifications Notify susssasa{sv}i
+  org.freedesktop.Notifications Notify 'susssasa{sv}i'
   "$app_name" "$replaces_id" "$app_icon" "$headline" "$description"
   "$action_count" "${action_args[@]}"
   "$hint_count" "${hints[@]}"

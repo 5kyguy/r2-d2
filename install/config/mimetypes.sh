@@ -20,10 +20,17 @@ xdg-mime default com.github.PintaProject.Pinta.desktop image/x-xcf
 # Open PDFs with Zathura
 xdg-mime default org.pwmt.zathura-pdf-mupdf.desktop application/pdf
 
-# Use Brave Origin as the default browser
-xdg-settings set default-web-browser brave-origin-nightly.desktop
-xdg-mime default brave-origin-nightly.desktop x-scheme-handler/http
-xdg-mime default brave-origin-nightly.desktop x-scheme-handler/https
+# Use Brave Origin as the default browser when it is installed.
+# Brave Origin is optional, so Chromium (the base spare browser) is the default otherwise.
+if r2-d2-pkg-present brave-origin-nightly-bin; then
+  xdg-settings set default-web-browser brave-origin-nightly.desktop
+  xdg-mime default brave-origin-nightly.desktop x-scheme-handler/http
+  xdg-mime default brave-origin-nightly.desktop x-scheme-handler/https
+else
+  xdg-settings set default-web-browser chromium.desktop
+  xdg-mime default chromium.desktop x-scheme-handler/http
+  xdg-mime default chromium.desktop x-scheme-handler/https
+fi
 
 # Open video and audio files with Robin
 xdg-mime default robin.desktop video/mp4

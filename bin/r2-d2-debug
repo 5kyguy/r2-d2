@@ -23,7 +23,12 @@ while (($# > 0)); do
   esac
 done
 
-LOG_FILE="/tmp/r2-d2-debug.log"
+LOG_FILE=$(mktemp "${TMPDIR:-/tmp}/r2-d2-debug.XXXXXX") || {
+  echo "Could not create a temporary debug log." >&2
+  exit 1
+}
+chmod 600 "$LOG_FILE"
+trap 'rm -f "$LOG_FILE"' EXIT
 
 if [[ $NO_SUDO == "true" ]]; then
   DMESG_OUTPUT="(skipped - --no-sudo flag used)"
