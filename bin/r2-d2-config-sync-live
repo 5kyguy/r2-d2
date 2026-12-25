@@ -18,6 +18,23 @@ flock 9
 
 mkdir -p ~/.config
 
+# Live files that differ from the repo copy are backed up before they are
+# replaced, under config-backups/<timestamp>/<path relative to ~/.config>.
+backup_dir="${XDG_STATE_HOME:-$HOME/.local/state}/r2-d2/config-backups/$(date +%Y%m%d-%H%M%S)"
+
+backup_changed() {
+  local src=$1 rel dest
+  while IFS= read -r -d '' src; do
+    rel=${src#"$R2D2_PATH"/config/}
+    dest="$HOME/.config/$rel"
+    [[ $rel == hypr/user.lua ]] && continue
+    if [[ -f $dest ]] && ! cmp -s "$src" "$dest"; then
+      mkdir -p "$backup_dir/$(dirname "$rel")"
+      cp -p "$dest" "$backup_dir/$rel"
+    fi
+  done < <(find "$1" -type f -print0)
+}
+
 for item in "$R2D2_PATH"/config/*; do
   name=$(basename "$item")
 
@@ -25,8 +42,20 @@ for item in "$R2D2_PATH"/config/*; do
     continue
   fi
 
-  cp -R "$item" ~/.config/
+  backup_changed "$item"
+
+  if [[ $name == hypr && -d $item ]]; then
+    # hypr/user.lua belongs to the user and is never shipped or synced.
+    mkdir -p ~/.config/hypr
+    tar -C "$item" --exclude=./user.lua -cf - . | tar -C ~/.config/hypr/ -xf -
+  else
+    cp -R "$item" ~/.config/
+  fi
 done
+
+if [[ -d $backup_dir ]]; then
+  echo "Backed up changed config files to $backup_dir"
+fi
 
 mkdir -p ~/.config/walker/themes/default
 cp -T "$R2D2_PATH/default/config/walker/themes/default/style.css" ~/.config/walker/themes/default/style.css

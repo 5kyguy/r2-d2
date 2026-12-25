@@ -9,13 +9,16 @@ K2SO_DIR="${K2SO_DIR:-}"
 
 r2-d2-pkg-add nodejs npm git
 
+# Global npm installs land in ~/.local/bin, where the k2so user units look.
+export PATH="$HOME/.local/bin:$PATH"
+
 if [[ -n $K2SO_DIR && -f $K2SO_DIR/package.json ]]; then
   echo "Building k2so from $K2SO_DIR…"
   (cd "$K2SO_DIR" && npm ci && npm run build)
-  npm install -g "$K2SO_DIR"
+  npm install -g --prefix "$HOME/.local" "$K2SO_DIR"
 else
   echo "Installing k2so from npm…"
-  npm install -g @5kyguy/k2so
+  npm install -g --prefix "$HOME/.local" @5kyguy/k2so
 fi
 
 if ! command -v opencode &>/dev/null; then
