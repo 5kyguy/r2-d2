@@ -16,10 +16,13 @@ import unittest
 
 REPO = Path(__file__).resolve().parents[1]
 
+requires_magick = unittest.skipUnless(
+    shutil.which('magick'), 'ImageMagick (magick) is not installed')
+
 
 class ThemeStateTests(unittest.TestCase):
     def setUp(self):
-        self.temp = tempfile.TemporaryDirectory(prefix='r2d2-theme-', dir=os.environ['TMPDIR'])
+        self.temp = tempfile.TemporaryDirectory(prefix='r2d2-theme-', dir=os.environ.get('TMPDIR', tempfile.gettempdir()))
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
         self.repo = self.root / 'repo'
@@ -234,6 +237,7 @@ class ThemeStateTests(unittest.TestCase):
                     finally:
                         shutil.rmtree(target)
 
+    @requires_magick
     def test_wallpaper_flow_extracts_and_activates_before_reload(self):
         wallpaper = self.root / 'sample.ppm'
         wallpaper.write_text('P3\n1 1\n255\n29 78 216\n')
@@ -256,6 +260,7 @@ class ThemeStateTests(unittest.TestCase):
         self.assertEqual((self.repo / 'backgrounds/@background').resolve(), wallpaper)
         self.assertTrue((self.home / '.config/hypr/looknfeel.lua').is_file())
 
+    @requires_magick
     def test_achromatic_snaps_do_not_write_state(self):
         backgrounds = self.repo / 'backgrounds'
         backgrounds.mkdir()
@@ -276,6 +281,7 @@ class ThemeStateTests(unittest.TestCase):
                 self.assertFalse(self.state.exists())
                 self.assertFalse((self.repo / '.theme-state.json').exists())
 
+    @requires_magick
     def test_red_on_black_snaps_to_red(self):
         rows = []
         for y in range(8):
@@ -330,7 +336,6 @@ class ThemeStateTests(unittest.TestCase):
         dark = document['colors']['dark']
         primary = dark['accent'].lower().lstrip('#')
         outline = dark['line'].lower().lstrip('#')
-        on_primary = dark['on_accent'].lower().lstrip('#')
         background = dark['bg'].lower().lstrip('#')
 
         # Quickshell surfaces consume colors.toml; the desktop stays dark.
@@ -360,7 +365,8 @@ class ThemeStateTests(unittest.TestCase):
 
         starship = (self.repo / 'config/starship.toml').read_text()
         self.assertIn('bold #ff2a4a', starship)
-        self.assertIn(f'bold #{on_primary}', starship)
+        # Starship uses the accent role since a092e46a.
+        self.assertIn(f'bold #{primary}', starship)
         self.assertNotIn('{{', starship)
 
         alacritty = (self.repo / 'config/alacritty/alacritty.toml').read_text()
@@ -507,6 +513,7 @@ class ThemeStateTests(unittest.TestCase):
         self.assertEqual((self.home / 'reload-accent').read_text(), '#00E5FF')
         self.assertTrue((self.home / '.config/hypr/looknfeel.lua').is_file())
 
+    @requires_magick
     def test_bg_accents_backfills_preserves_and_refreshes(self):
         backgrounds = self.repo / 'backgrounds'
         backgrounds.mkdir()
