@@ -42,7 +42,7 @@ First R2-D2 version: the desktop as it works today, daily-driven.
 - **One theme, every surface.** A single `theme.json` (palette + wallpaper)
   drives Alacritty, GTK 3/4, quickshell, den-den-mushi, walker, elephant,
   btop, and the rest through templates and live sync.
-- **A wrapped desktop.** 233 `r2-d2-*` helpers cover packages (pacman +
+- **A wrapped desktop.** 241 `r2-d2-*` helpers cover packages (pacman +
   AUR), notifications, screenshots, OCR, theme, power, and the update flow;
   Hyprland rules and binds live in 23 Lua modules.
 

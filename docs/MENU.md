@@ -61,11 +61,14 @@ Monitor layouts are manual. **Apply** is what login and a desktop reload restore
 | **Web App** | Create a web app shortcut (`r2-d2-webapp-install`) |
 | **AppImage** | Download an AppImage from a URL into `~/Applications` and add a launcher. The icon comes from the file (`r2-d2-appimage-install`) |
 | **Development** | Node.js, Go, Python, Rust |
-| **Editor** | Grok Build, VS Code, T3 Code, OpenCode, Hermes (`r2-d2-install-editor`). Grok Build is installed by default. |
+| **Editor** | Grok Build, VS Code, T3 Code, OpenCode, Hermes (`r2-d2-install-editor`). Grok Build is optional. |
 | **K-2SO (companion)** | Install K-2SO background agent + `r2d2-mcp` (`r2-d2-install-k2so`) |
 | **Brook** | Offline music player (`r2-d2-install-brook`). **Super + M** starts it with no window, and quits it when it is already running |
 | **Dropbox** | Install Dropbox |
 | **Tailscale** | Install Tailscale |
+| **Steam** | Install Steam (`r2-d2-install-steam`) |
+| **Brave Origin** | Install Brave Origin and make it the default browser (`r2-d2-install-brave`) |
+| **Default Web Apps** | Create the WhatsApp, YouTube, X, and Telegram shortcuts (`r2-d2-install-default-webapps`) |
 
 Change wallpaper via **Super + Ctrl + Space** (image carousel). The image snaps to the nearest named accent, and that accent updates immediately.
 

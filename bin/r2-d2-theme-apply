@@ -28,10 +28,10 @@ usage() {
 accent=""
 mode=""
 
-while [[ $# -gt 0 ]]; do
+while (( $# > 0 )); do
   case "$1" in
   --accent)
-    [[ $# -ge 2 ]] || usage
+    (( $# >= 2 )) || usage
     [[ -z $mode ]] || usage
     mode="accent"
     accent="${2^^}"

@@ -7,6 +7,7 @@ BarWidget {
   moduleName: "r2-d2.memory"
 
   property string label: "  --%"
+  readonly property bool barShown: !root.bar || root.bar.barHidden !== true
   implicitWidth: button.implicitWidth
   implicitHeight: button.implicitHeight
 
@@ -22,19 +23,33 @@ BarWidget {
     }
   }
 
-  Process {
-    id: probe
-    command: ["bash", "-c", "awk '/MemTotal/{t=$2} /MemAvailable/{a=$2} END{if (t>0) printf \"%d\", (t-a)*100/t; else print 0}' /proc/meminfo"]
-    stdout: SplitParser {
-      onRead: function(line) { root.label = "  " + String(line).trim() + "%" }
+  function applyMeminfo(raw) {
+    var total = 0
+    var available = 0
+    var lines = String(raw || "").split("\n")
+    for (var i = 0; i < lines.length; i++) {
+      var line = lines[i]
+      if (line.indexOf("MemTotal:") === 0) total = parseInt(line.split(/\s+/)[1], 10) || 0
+      else if (line.indexOf("MemAvailable:") === 0) available = parseInt(line.split(/\s+/)[1], 10) || 0
     }
+    var pct = 0
+    if (total > 0) pct = Math.trunc((total - available) * 100 / total)
+    root.label = "  " + pct + "%"
+  }
+
+  FileView {
+    id: memFile
+    path: "/proc/meminfo"
+    preload: false
+    printErrors: false
+    onLoaded: root.applyMeminfo(text())
   }
 
   Timer {
     interval: 2000
-    running: true
+    running: root.barShown
     repeat: true
     triggeredOnStart: true
-    onTriggered: if (!probe.running) probe.running = true
+    onTriggered: memFile.reload()
   }
 }

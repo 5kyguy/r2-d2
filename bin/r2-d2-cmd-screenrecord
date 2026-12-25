@@ -32,7 +32,7 @@ STOP_RECORDING="false"
 FULLSCREEN="false"
 CHOOSE_TARGET="false"
 TARGET_MODE=""
-RECORDING_FILE="/tmp/r2-d2-screenrecord-filename"
+RECORDING_FILE="${XDG_RUNTIME_DIR:-/run/user/$UID}/r2-d2-screenrecord-filename"
 
 for arg in "$@"; do
   case "$arg" in
@@ -313,6 +313,7 @@ start_screenrecording() {
 
   if [[ -f $filename ]]; then
     echo "$filename" >"$RECORDING_FILE"
+    chmod 600 "$RECORDING_FILE"
     toggle_screenrecording_indicator
     return 0
   fi

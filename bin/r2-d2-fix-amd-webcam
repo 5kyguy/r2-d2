@@ -21,7 +21,9 @@ set -euo pipefail
 # sysfs bind rather than the module's refcount (which stays 0 until an app
 # actually streams).
 webcam_is_working() {
-  lsmod | grep -q '^amd_capture ' &&
+  local modules
+  modules=$(lsmod)
+  grep -q '^amd_capture ' <<<"$modules" &&
     ls /sys/bus/platform/drivers/amd_isp_capture/amd_isp_capture.*.auto >/dev/null 2>&1
 }
 
@@ -47,7 +49,7 @@ KVER=$(uname -r)
 if ! pacman -Q base-devel >/dev/null 2>&1 ||
   ! pacman -Q linux-headers >/dev/null 2>&1; then
   echo "Installing build dependencies..."
-  sudo pacman -S --noconfirm --needed base-devel linux-headers
+  r2-d2-pkg-add base-devel linux-headers
 fi
 
 # ── Clone ────────────────────────────────────────────────────────────────

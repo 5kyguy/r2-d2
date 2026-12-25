@@ -20,6 +20,8 @@ WidgetButton {
   fixedWidth: vertical ? -1 : slotSize
   fixedHeight: vertical ? slotSize : -1
 
+  Accessible.name: root.accessibleName !== "" ? root.accessibleName : root.tooltipText
+
   Item {
     id: opticalCanvas
     anchors.centerIn: parent
