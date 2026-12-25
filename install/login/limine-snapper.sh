@@ -58,7 +58,12 @@ EOF
   fi
 
   sudo cp $R2D2_PATH/default/limine/default.conf /etc/default/limine
-  sudo sed -i "s|@@CMDLINE@@|$CMDLINE|g" /etc/default/limine
+  # Escape sed replacement metacharacters (\, &, and the | delimiter) so a
+  # cmdline containing them is written verbatim.
+  CMDLINE_ESCAPED=${CMDLINE//\\/\\\\}
+  CMDLINE_ESCAPED=${CMDLINE_ESCAPED//&/\\&}
+  CMDLINE_ESCAPED=${CMDLINE_ESCAPED//|/\\|}
+  sudo sed -i "s|@@CMDLINE@@|$CMDLINE_ESCAPED|g" /etc/default/limine
 
   sudo mkdir -p /etc/limine-entry-tool.d
   sudo cp $R2D2_PATH/default/limine/rootdelay.conf /etc/limine-entry-tool.d/rootdelay.conf

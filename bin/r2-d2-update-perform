@@ -7,22 +7,27 @@ BIN="$(dirname "$0")"
 # Ensure screensaver/sleep doesn't set in during updates
 hyprctl dispatch 'hl.dsp.window.tag({ tag = "+noidle" })' &>/dev/null || true
 
-# Capture update logs
+# Capture update logs in a private temp file (mktemp creates it 0600, so a
+# planted symlink or pre-created file in /tmp cannot redirect the log).
+update_log=$(mktemp "${XDG_RUNTIME_DIR:-/tmp}/r2-d2-update.XXXXXX.log")
 export CLICOLOR_FORCE=1
-exec > >(tee "/tmp/r2-d2-update.log") 2>&1
+exec > >(tee "$update_log") 2>&1
+echo "Update log: $update_log"
 
 # Perform all update steps (invoke by path so this works when run from menu without bin in PATH)
 [[ -n $R2D2_UPDATE_SKIP_TIME ]] || "$BIN/r2-d2-update-time"
-
-if [[ -z $R2D2_UPDATE_SKIP_KEYRING ]]; then
-  echo -e "\e[32m\nUpdate Arch signing keys\e[0m"
-  sudo pacman -Sy --noconfirm archlinux-keyring >/dev/null
-fi
 
 [[ -n $R2D2_UPDATE_SKIP_SYNC_FILES ]] || "$BIN/r2-d2-update-sync-files"
 # Migrations before package upgrades so pacman.conf / repo changes (e.g. drop
 # [omarchy]) take effect before pacman -Syu pulls from stale remotes.
 [[ -n $R2D2_UPDATE_SKIP_MIGRATE ]] || "$BIN/r2-d2-migrate"
+
+# The keyring update refreshes the package databases (pacman -Sy), so it runs
+# right before the full upgrade: nothing may install packages in between.
+if [[ -z $R2D2_UPDATE_SKIP_KEYRING ]]; then
+  echo -e "\e[32m\nUpdate Arch signing keys\e[0m"
+  sudo pacman -Sy --noconfirm archlinux-keyring >/dev/null
+fi
 
 # Pacman and the AUR upgrade are one step. Either skip flag skips both.
 # Newly listed base packages install between those two upgrades.
@@ -35,17 +40,24 @@ fi
 if [[ -z $R2D2_UPDATE_SKIP_ORPHAN_PKGS ]]; then
   orphans=$(pacman -Qtdq || true)
   if [[ -n $orphans ]]; then
-    echo -e "\e[32m\nRemove orphan system packages\e[0m"
-    for pkg in $orphans; do
-      sudo pacman -Rs --noconfirm "$pkg" || true
-    done
+    echo -e "\e[32m\nOrphan system packages\e[0m"
+    echo "$orphans"
+    echo
+    # stdout/stderr are teed into the log, so gum talks to the real terminal.
+    if { : </dev/tty; } 2>/dev/null &&
+      gum confirm "Remove these orphan packages?" </dev/tty >/dev/tty 2>/dev/tty; then
+      for pkg in $orphans; do
+        sudo pacman -Rs --noconfirm "$pkg" || true
+      done
+    else
+      echo "Keeping orphan packages"
+    fi
     echo
   fi
 fi
 
 [[ -n $R2D2_UPDATE_SKIP_HOOK ]] || "$BIN/r2-d2-hook" post-update
 
-update_log="/tmp/r2-d2-update.log"
 if grep -q "Updating linux initcpios" "$update_log"; then
   if ! grep -q "Initcpio image generation successful" "$update_log"; then
     echo -e '\e[31mError: Initramfs generation may have failed. Review logs before restart.\e[0m'
