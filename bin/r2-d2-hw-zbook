@@ -1,0 +1,14 @@
+#!/bin/bash
+
+# Returns true on HP ZBook hardware.
+# ZBook Copilot firmware reports Shift+Meta with no F23; that chord is remapped
+# only on these machines (see default/keyd/zbook-copilot).
+
+vendor=""
+product=""
+[[ -r /sys/class/dmi/id/sys_vendor ]] && vendor=$(</sys/class/dmi/id/sys_vendor)
+[[ -r /sys/class/dmi/id/product_name ]] && product=$(</sys/class/dmi/id/product_name)
+
+[[ $vendor == "HP" || $vendor == "Hewlett-Packard" ]] || exit 1
+[[ $product == *"ZBook"* ]] || exit 1
+exit 0

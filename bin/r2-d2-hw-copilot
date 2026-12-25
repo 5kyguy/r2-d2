@@ -1,0 +1,33 @@
+#!/bin/bash
+
+# Returns true when a keyboard reports KEY_F23 (Copilot / kernel 6.14+ chord).
+# makima remaps Super+Shift+F23; machines without F23 skip that grab.
+# HP ZBook Copilot firmware sends Shift+Meta only and is handled by keyd instead.
+
+shopt -s nullglob
+
+# KEY_F23 is bit 193. Sysfs prints the bitmap as hex longs, most-significant first.
+key_bit_set() {
+  local caps=$1
+  local bit=$2
+  local -a words=()
+  local n word_from_lsb idx bit_in_word mask
+
+  read -ra words <<<"$caps"
+  n=${#words[@]}
+  ((n > 0)) || return 1
+
+  word_from_lsb=$((bit / 64))
+  ((word_from_lsb < n)) || return 1
+  idx=$((n - 1 - word_from_lsb))
+  bit_in_word=$((bit % 64))
+  mask=$((1 << bit_in_word))
+  (((16#${words[idx]}) & mask))
+}
+
+for caps_file in /sys/class/input/event*/device/capabilities/key; do
+  [[ -r $caps_file ]] || continue
+  key_bit_set "$(<"$caps_file")" 193 && exit 0
+done
+
+exit 1

@@ -1,0 +1,6 @@
+# HP ZBook Copilot firmware: Shift+Meta only, no F23.
+# Installed to /etc/keyd/zbook-copilot only when r2-d2-hw-zbook matches.
+# keyd include files must not use a .conf suffix or an [ids] section.
+
+[main]
+leftshift+leftmeta = rightcontrol

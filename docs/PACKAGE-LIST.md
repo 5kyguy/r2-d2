@@ -31,13 +31,15 @@ This document lists what is installed during the R2-D2 install and what can be i
 
 | Script | What |
 | ------ | ---- |
-| **keyd.sh** | Deploy `default/keyd/default.conf` to `/etc/keyd/`; enable **keyd** service. Maps Caps Lock → Super (Caps Lock disabled) so Hyprland Super bindings use the Caps key. |
+| **keyd.sh** | Deploy `default/keyd/default.conf` to `/etc/keyd/`; enable **keyd** service. Maps Caps Lock → Super (Caps Lock disabled) so Hyprland Super bindings use the Caps key. On HP ZBook (`r2-d2-hw-zbook`) also installs the Copilot Shift+Meta remap. |
 
 ### 1.5 Config – conditional packages
 
 | Script | Condition | Packages |
 | ------ | --------- | -------- |
+| **config/hardware/microcode.sh** | AuthenticAMD / GenuineIntel | **amd-ucode** / **intel-ucode** |
 | **config/hardware/vulkan.sh** | AMD GPU (lspci VGA/Display) | **vulkan-radeon** |
+| **config/makima.sh** | Keyboard reports KEY_F23 (`r2-d2-hw-copilot`) | **makima-bin** |
 
 ### 1.6 Login
 
@@ -53,11 +55,11 @@ This document lists what is installed during the R2-D2 install and what can be i
 
 ## 2. Base packages by purpose (`install/r2-d2-base.packages`)
 
-The following lists every package in **`install/r2-d2-base.packages`**, grouped by purpose. Total: **152** packages (pacman only; AUR base via `install/r2-d2-base.aur.packages`).
+The following lists every package in **`install/r2-d2-base.packages`**, grouped by purpose. Total: **144** packages (pacman only; AUR base via `install/r2-d2-base.aur.packages`). CPU microcode is installed separately by `install/config/hardware/microcode.sh`.
 
 ### System and base
 
-base, base-devel, linux, linux-firmware, linux-headers, btrfs-progs, snapper, limine, dkms, kernel-modules-hook, amd-ucode, zram-generator, keychain, keyd
+base, base-devel, linux, linux-firmware, linux-headers, btrfs-progs, snapper, limine, dkms, kernel-modules-hook, zram-generator, keychain, keyd
 
 ### Compositor and session
 
@@ -159,7 +161,7 @@ plocate, whois, unzip, exfatprogs, fuse2, wtype
 
 ### AUR base (`install/r2-d2-base.aur.packages`)
 
-walker, elephant, hyprland-preview-share-picker-git, limine-mkinitcpio-hook, limine-snapper-sync, localsend, makima-bin, python-terminaltexteffects, tensaku-bin, tzupdate, ufw-docker, voxtype-bin, xdg-terminal-exec, yaru-icon-theme, yay
+walker, elephant, hyprland-preview-share-picker-git, limine-mkinitcpio-hook, limine-snapper-sync, localsend, python-terminaltexteffects, tensaku-bin, tzupdate, ufw-docker, voxtype-bin, xdg-terminal-exec, yaru-icon-theme, yay
 
 elephant-desktopapplications, elephant-websearch, elephant-menus, elephant-symbols, elephant-clipboard, elephant-calc, elephant-providerlist, elephant-files, elephant-runner, elephant-bluetooth, elephant-todo, elephant-unicode
 
@@ -191,11 +193,11 @@ Background/wallpaper and accent theme are set via the background selector (**Sup
 
 ## 4. Summary
 
-- **Base pacman packages:** 145 (from `install/r2-d2-base.packages`).
-- **Base AUR packages:** 28 (from `install/r2-d2-base.aur.packages`) — walker/elephant stack, limine helpers, localsend, tensaku, voxtype, xdg-terminal-exec, yay, and related AUR-only deps.
+- **Base pacman packages:** 144 (from `install/r2-d2-base.packages`).
+- **Base AUR packages:** 27 (from `install/r2-d2-base.aur.packages`) — walker/elephant stack, limine helpers, localsend, tensaku, voxtype, xdg-terminal-exec, yay, and related AUR-only deps.
 - **Robin:** file manager and media viewer, installed from GitHub releases by `r2-d2-install-robin`.
 - **SSH:** `openssh` installed; `sshd` not enabled by default.
-- **Conditional:** vulkan-radeon (AMD GPU); limine-snapper-sync + limine-mkinitcpio-hook also applied from login when limine is present.
+- **Conditional:** amd-ucode / intel-ucode (CPU vendor); vulkan-radeon (AMD GPU); makima-bin (Copilot KEY_F23); limine-snapper-sync + limine-mkinitcpio-hook also applied from login when limine is present.
 - **Optional web apps:** WhatsApp, YouTube, X, Telegram (`r2-d2-install-default-webapps`).
 - **Optional editors:** Grok Build (AUR `cursor-bin`, the pre-rename package name), VS Code, T3 Code, OpenCode, Hermes.
 - **Menu-installable:** Package (any), AUR (any), Web App, AppImage, Development runtimes, Editor (Grok Build, VS Code, T3 Code, OpenCode, Hermes), K-2SO, Brook, Dropbox, Tailscale, Steam, Brave Origin, Default Web Apps.

@@ -75,5 +75,10 @@ command -v limine &>/dev/null || abort "Limine bootloader"
 # Must have LUKS-encrypted root filesystem
 root_is_encrypted || abort "LUKS-encrypted root filesystem; continuing skips SDDM autologin and the passwordless keyring"
 
+# Untested hardware: warn only. Primary tested machine is HP ZBook Ultra G1a / AMD.
+if ! r2-d2-hw-tested; then
+  echo -e "\e[33mWarning: R2-D2 is primarily tested on HP ZBook Ultra G1a (AMD). Other hardware may need extra setup.\e[0m" >&2
+fi
+
 # Cleared all guards
 echo "Guards: OK"
