@@ -1,0 +1,54 @@
+name: Bug report
+description: Report a bug in R2-D2 scripts, configs, or shell UI
+title: "bug: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened
+      description: Describe the issue and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Run ...
+        2. See ...
+    validations:
+      required: true
+  - type: dropdown
+    id: install_type
+    attributes:
+      label: Fresh install or update
+      options:
+        - Fresh install (`boot.sh`)
+        - In-session update (`r2-d2-update`)
+        - Existing install / daily use
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: R2-D2 version / tag / commit
+      description: Output of `r2-d2-version` or `git -C ~/.local/share/r2-d2 rev-parse --short HEAD`.
+      placeholder: vX.Y.Z or commit SHA
+    validations:
+      required: true
+  - type: input
+    id: hardware
+    attributes:
+      label: Hardware
+      description: Laptop/desktop model, CPU, and GPU.
+      placeholder: e.g. HP ZBook Ultra G1a, AMD Strix Halo
+    validations:
+      required: true
+  - type: textarea
+    id: debug_log
+    attributes:
+      label: Debug log or error output
+      description: Run `r2-d2-debug` (use `--no-sudo` to skip `dmesg`, or `--print` to copy to terminal) and paste relevant output or a link. Strip any private paths or tokens before posting.
+      render: text
