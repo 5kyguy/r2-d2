@@ -49,7 +49,7 @@ This document lists what is installed during the R2-D2 install and what can be i
 
 ### 1.7 boot.sh (curl install)
 
-- Installs **git**, then clones the repo and runs `install.sh`. Used for install, update, and repair from a running Arch system (no ISO).
+- Installs **git**, then clones the latest published release tag (or `R2D2_REF=master` / `<branch|tag>`) and runs `install.sh`. Used for install, update, and repair from a running Arch system (no ISO).
 
 ---
 
@@ -79,7 +79,7 @@ pipewire, pipewire-alsa, pipewire-jack, pipewire-pulse, wireplumber, pamixer, wi
 
 ### Network and discovery
 
-networkmanager, avahi, nss-mdns, inetutils, net-tools, qrencode
+networkmanager, avahi, nss-mdns, inetutils, net-tools, nethogs, qrencode
 
 ### Fonts and icons
 
@@ -161,7 +161,7 @@ plocate, whois, unzip, exfatprogs, fuse2, wtype
 
 ### AUR base (`install/r2-d2-base.aur.packages`)
 
-walker, elephant, hyprland-preview-share-picker-git, limine-mkinitcpio-hook, limine-snapper-sync, localsend, python-terminaltexteffects, tensaku-bin, tzupdate, ufw-docker, voxtype-bin, xdg-terminal-exec, yaru-icon-theme, yay
+walker, elephant, hyprland-preview-share-picker-git, limine-mkinitcpio-hook, limine-snapper-sync, localsend, matugen-bin, python-terminaltexteffects, tensaku-bin, tzupdate, ufw-docker, voxtype-bin, xdg-terminal-exec, yaru-icon-theme, yay
 
 elephant-desktopapplications, elephant-websearch, elephant-menus, elephant-symbols, elephant-clipboard, elephant-calc, elephant-providerlist, elephant-files, elephant-runner, elephant-bluetooth, elephant-todo, elephant-unicode
 
