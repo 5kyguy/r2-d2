@@ -11,6 +11,12 @@ see the [Releases page](https://github.com/5kyguy/r2-d2/releases).
 Versioning starts at 0.1.0 under R2-D2's own identity. The `v2`/`v3` tags in
 the history are Omarchy's, inherited from the fork.
 
+## [Unreleased]
+
+### Fixed
+
+- **Git and XCompose identity**: fresh installs prompt for name and email, store them in `~/.config/git/user`, and include that file from the shipped git config instead of a hardcoded identity.
+
 ## [0.2.0] - 2026-12-25
 
 ### Added
