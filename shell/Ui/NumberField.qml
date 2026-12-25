@@ -16,6 +16,8 @@ Column {
   property real fontSize: Style.font.body
   property real fieldWidth: Style.spacing.numberFieldWidth
   property bool hasCursor: false
+  // Shown instead of the number while the value is unavailable (e.g. "—").
+  property string displayOverride: ""
   property bool _hovered: false
   property alias field: spin
 
@@ -56,6 +58,19 @@ Column {
 
     onValueModified: root.modified(value)
 
+    // The stock indicators stay in place; they are only hidden while an
+    // override is shown, so callers that don't set one are unaffected.
+    function syncIndicators() {
+      var shown = root.displayOverride === ""
+      if (spin.up.indicator) spin.up.indicator.visible = shown
+      if (spin.down.indicator) spin.down.indicator.visible = shown
+    }
+    Component.onCompleted: syncIndicators()
+    Connections {
+      target: root
+      function onDisplayOverrideChanged() { spin.syncIndicators() }
+    }
+
     background: BorderSurface {
       color: Style.controlFill(spin._focused, spin._hot, root.foreground, root.accent)
       borderSpec: spin._borderSpec
@@ -70,7 +85,7 @@ Column {
     }
 
     contentItem: TextInput {
-      text: spin.displayText
+      text: root.displayOverride !== "" ? root.displayOverride : spin.displayText
       font: spin.font
       color: root.foreground
       selectionColor: Style.selectionFillFor(root.foreground, root.accent)

@@ -7,6 +7,7 @@ BarWidget {
   moduleName: "r2-d2.cpu"
 
   property string label: "󰍛 --%"
+  property int percent: -1
   readonly property bool barShown: !root.bar || root.bar.barHidden !== true
   property var prevCpu: null
   property bool sampling: false
@@ -24,6 +25,7 @@ BarWidget {
     bar: root.bar
     text: root.label
     tooltipText: "CPU"
+    accessibleName: root.percent < 0 ? "CPU unavailable" : "CPU " + root.percent + "%"
     horizontalMargin: 6
     onPressed: function() {
       if (root.bar) root.bar.run("r2-d2-launch-tui btop")
@@ -94,6 +96,7 @@ BarWidget {
     var dt = sample.total - root.prevCpu.total
     if (dt <= 0) dt = 1
     var pct = Math.trunc((dt - (sample.idle - root.prevCpu.idle)) * 100 / dt)
+    root.percent = pct
     root.label = "󰍛 " + pct + "%"
     root.sampling = false
     root.prevCpu = null
@@ -102,7 +105,7 @@ BarWidget {
   FileView {
     id: statFile
     path: "/proc/stat"
-    preload: false
+    preload: true
     printErrors: false
     onLoaded: root.applyStat(text())
     onLoadFailed: {

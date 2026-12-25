@@ -925,7 +925,9 @@ Item {
       onStreamFinished: {
         var out = []
         try {
-          var list = JSON.parse(text)
+          // hyprctl prints nothing when Hyprland is briefly unreachable.
+          var raw = String(text || "").trim()
+          var list = raw === "" ? [] : JSON.parse(raw)
           for (var i = 0; i < list.length; i++) {
             var c = list[i]
             if (!c.mapped || c.hidden) continue

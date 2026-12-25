@@ -406,6 +406,7 @@ Panel {
     width: parent.width
     spacing: Style.space(8)
     enabled: root.loaded && root.pending === ""
+    opacity: numberRow.enabled ? 1.0 : 0.45
 
     Text {
       textFormat: Text.PlainText
@@ -441,13 +442,14 @@ Panel {
       accent: Colors.accent
       fontFamily: root.family
       fieldWidth: Style.spacing.numberFieldWidth
+      displayOverride: root.loaded ? "" : "—"
       hasCursor: root.cursorOn(numberRow.key)
       onModified: function(value) { root.setNumber(numberRow.key, value) }
       onHovered: function(on) { if (on) root.setCursor(numberRow.key) }
     }
 
     Text {
-      visible: numberRow.spec.unit !== ""
+      visible: numberRow.spec.unit !== "" && root.loaded
       textFormat: Text.PlainText
       text: numberRow.spec.unit
       color: root.dim
@@ -482,6 +484,7 @@ Panel {
     width: parent.width
     spacing: Style.space(6)
     enabled: root.loaded && root.pending === ""
+    opacity: toggleRow.enabled ? 1.0 : 0.45
 
     Toggle {
       id: toggle
