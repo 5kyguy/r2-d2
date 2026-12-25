@@ -6,8 +6,13 @@ set -e
 
 FIRST_RUN_MODE=~/.local/state/r2-d2/first-run.mode
 
+cleanup_first_run_sudoers() {
+  sudo -n rm -f /etc/sudoers.d/first-run >/dev/null 2>&1 || true
+}
+
 if [[ -f $FIRST_RUN_MODE ]]; then
-  rm -f "$FIRST_RUN_MODE"
+  # Drop the temporary NOPASSWD rules even if a later step fails.
+  trap cleanup_first_run_sudoers EXIT
 
   bash "$R2D2_PATH/install/first-run/battery-monitor.sh"
   bash "$R2D2_PATH/install/first-run/cleanup-reboot-sudoers.sh"
@@ -17,5 +22,6 @@ if [[ -f $FIRST_RUN_MODE ]]; then
   bash "$R2D2_PATH/install/first-run/elephant.sh"
   bash "$R2D2_PATH/install/first-run/powerprofilesctl-rules.sh"
 
-  sudo rm -f /etc/sudoers.d/first-run
+  # Keep the marker until every step succeeds so a failed first-run can retry.
+  rm -f "$FIRST_RUN_MODE"
 fi
