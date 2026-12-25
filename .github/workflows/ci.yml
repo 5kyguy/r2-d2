@@ -1,0 +1,112 @@
+name: ci
+
+on:
+  push:
+    branches:
+      - master
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  shell:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: install shellcheck 0.12.0
+        run: |
+          curl -fsSL -o /tmp/shellcheck.tar.xz \
+            https://github.com/koalaman/shellcheck/releases/download/v0.12.0/shellcheck-v0.12.0.linux.x86_64.tar.xz
+          echo "28827970d4166f58329182a0593f506ea54b40e34f18414ff43392baff9dc754  /tmp/shellcheck.tar.xz" | sha256sum -c -
+          tar -xJf /tmp/shellcheck.tar.xz -C /tmp
+          echo "/tmp/shellcheck-v0.12.0" >> "$GITHUB_PATH"
+      - name: bash -n
+        run: |
+          # Every tracked *.sh plus every tracked file with a bash shebang
+          # (bin/ helpers, system-sleep hooks, hook samples).
+          mapfile -d '' files < <(
+            git ls-files -z | while IFS= read -r -d '' f; do
+              shebang=
+              IFS= read -r shebang < "$f" || true
+              if [[ $f == *.sh || $shebang == '#!/bin/bash' || $shebang == '#!/usr/bin/env bash' ]]; then
+                printf '%s\0' "$f"
+              fi
+            done
+          )
+          status=0
+          for f in "${files[@]}"; do
+            bash -n "$f" || status=1
+          done
+          echo "checked ${#files[@]} shell files"
+          exit "$status"
+      - name: shellcheck
+        run: |
+          mapfile -d '' files < <(
+            git ls-files -z | while IFS= read -r -d '' f; do
+              shebang=
+              IFS= read -r shebang < "$f" || true
+              if [[ $f == *.sh || $shebang == '#!/bin/bash' || $shebang == '#!/usr/bin/env bash' ]]; then
+                printf '%s\0' "$f"
+              fi
+            done
+          )
+          shellcheck --version
+          shellcheck -S warning "${files[@]}"
+
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: install imagemagick
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y imagemagick
+      - name: unittest
+        run: TMPDIR=/tmp python3 -m unittest discover -s tests -v
+
+  toml:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: install taplo 0.10.0
+        run: |
+          curl -fsSL -o /tmp/taplo.gz \
+            https://github.com/tamasfe/taplo/releases/download/0.10.0/taplo-linux-x86_64.gz
+          echo "8fe196b894ccf9072f98d4e1013a180306e17d244830b03986ee5e8eabeb6156  /tmp/taplo.gz" | sha256sum -c -
+          gunzip -f /tmp/taplo.gz
+          chmod +x /tmp/taplo
+          echo "/tmp" >> "$GITHUB_PATH"
+      - name: taplo lint
+        run: |
+          mapfile -d '' files < <(git ls-files -z '*.toml')
+          taplo lint "${files[@]}"
+
+  markdown:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: markdownlint
+        run: npx --yes markdownlint-cli2@0.25.0 "**/*.md"
+
+  lock-pam:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      # P0-1: /etc/pam.d/r2-d2-lock-password is written by r2-d2-apply-lock.
+      # Fresh installs mark every migration as done, so install/ itself must
+      # call r2-d2-apply-lock (or write the PAM file directly).
+      - name: lock screen pam has an install-time caller
+        run: |
+          if ! grep -q '/etc/pam.d/r2-d2-lock-password' bin/r2-d2-apply-lock \
+            && ! grep -Rqs '/etc/pam.d/r2-d2-lock-password' install; then
+            echo "::error::nothing writes /etc/pam.d/r2-d2-lock-password"
+            exit 1
+          fi
+          # Ignore comment lines so a mention in a comment does not count as a caller.
+          if grep -Rhv '^[[:space:]]*#' install | grep -qE '(^|[;&|[:space:]])r2-d2-apply-lock([[:space:]]|$)|/etc/pam\.d/r2-d2-lock-password'; then
+            echo "install/ calls r2-d2-apply-lock or writes /etc/pam.d/r2-d2-lock-password"
+          else
+            echo "::error::no install-time caller for /etc/pam.d/r2-d2-lock-password under install/"
+            exit 1
+          fi

@@ -1,0 +1,7 @@
+{
+  // MD013 flags every line over 80 characters. The existing docs wrap
+  // naturally at paragraph length, so keep the rest of the default rules.
+  "config": {
+    "MD013": false
+  }
+}
