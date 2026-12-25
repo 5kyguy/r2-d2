@@ -1,0 +1,17 @@
+#!/bin/bash
+
+# Install the WhatsApp, YouTube, X, and Telegram web app shortcuts.
+# Usually called via Install > Default Web Apps in the R2-D2 menu.
+
+icon_dir="$HOME/.local/share/applications/icons"
+repo_icons="${R2D2_PATH:-$HOME/.local/share/r2-d2}/applications/icons"
+
+mkdir -p "$icon_dir"
+for icon in WhatsApp.png YouTube.png X.png Telegram.png; do
+  [[ -f $icon_dir/$icon ]] || cp "$repo_icons/$icon" "$icon_dir/"
+done
+
+r2-d2-webapp-install "WhatsApp" https://web.whatsapp.com/ WhatsApp.png
+r2-d2-webapp-install "YouTube" https://youtube.com/ YouTube.png
+r2-d2-webapp-install "X" https://x.com/ X.png
+r2-d2-webapp-install "Telegram" https://web.telegram.org/a/ Telegram.png

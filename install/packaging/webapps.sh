@@ -1,6 +1,6 @@
 #!/bin/bash
 
-r2-d2-webapp-install "WhatsApp" https://web.whatsapp.com/ WhatsApp.png
-r2-d2-webapp-install "YouTube" https://youtube.com/ YouTube.png
-r2-d2-webapp-install "X" https://x.com/ X.png
-r2-d2-webapp-install "Telegram" https://web.telegram.org/a/ Telegram.png
+# The default web apps (WhatsApp, YouTube, X, Telegram) are optional.
+# Install them from Install > Default Web Apps (r2-d2-install-default-webapps).
+# This step stays so install/packaging/all.sh and r2-d2-refresh-applications
+# can keep calling it without recreating shortcuts the user removed.

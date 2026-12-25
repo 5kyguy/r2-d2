@@ -1,0 +1,6 @@
+#!/bin/bash
+
+# Install Steam. Usually called via Install > Steam in the R2-D2 menu.
+
+echo -e "Installing Steam...\n"
+r2-d2-pkg-add steam
