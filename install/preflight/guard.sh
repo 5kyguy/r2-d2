@@ -13,6 +13,27 @@ abort() {
   [[ ${answer,,} == y ]] || exit 1
 }
 
+# True when / sits on a crypt (LUKS) device. Walks parents so LUKS, LVM-on-LUKS,
+# and btrfs subvolume SOURCE values such as /dev/mapper/root[/@] all match.
+root_is_encrypted() {
+  local src types type
+  src=$(findmnt -no SOURCE / 2>/dev/null) || return 1
+  src=${src%%\[*}
+  [[ -n $src ]] || return 1
+  types=$(lsblk -s -nro TYPE -- "$src" 2>/dev/null) || return 1
+  while IFS= read -r type; do
+    [[ $type == "crypt" ]] && return 0
+  done <<<"$types"
+  return 1
+}
+
+export -f root_is_encrypted
+
+# Login scripts source this file only for the helper above.
+if [[ ${R2D2_GUARD_HELPERS_ONLY:-} == 1 ]]; then
+  return 0 2>/dev/null || exit 0
+fi
+
 # Must be an Arch distro
 if [[ ! -f /etc/arch-release ]]; then
   abort "Vanilla Arch"
@@ -50,6 +71,9 @@ command -v limine &>/dev/null || abort "Limine bootloader"
 
 # Must have btrfs root filesystem
 [[ $(findmnt -n -o FSTYPE /) == "btrfs" ]] || abort "Btrfs root filesystem"
+
+# Must have LUKS-encrypted root filesystem
+root_is_encrypted || abort "LUKS-encrypted root filesystem; continuing skips SDDM autologin and the passwordless keyring"
 
 # Cleared all guards
 echo "Guards: OK"
