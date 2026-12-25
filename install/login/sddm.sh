@@ -22,6 +22,10 @@ Session=hyprland-uwsm
 Current=r2-d2
 EOF
   fi
+
+  # Prevent SDDM from creating an encrypted login keyring (Default_Keyring) that
+  # conflicts with the passwordless Default_keyring used for auto-unlock.
+  sudo sed -i '/pam_gnome_keyring\.so/d' /etc/pam.d/sddm
 else
   echo "Root is not LUKS-encrypted; skipping SDDM autologin and using a normal login screen."
   cat <<EOF | sudo tee /etc/sddm.conf.d/autologin.conf
@@ -29,10 +33,6 @@ else
 Current=r2-d2
 EOF
 fi
-
-# Prevent SDDM from creating an encrypted login keyring (Default_Keyring) that
-# conflicts with the passwordless Default_keyring used for auto-unlock.
-sudo sed -i '/pam_gnome_keyring\.so/d' /etc/pam.d/sddm
 
 # Don't use --now here; it can cause issues for manual installs
 r2-d2-pkg-add sddm

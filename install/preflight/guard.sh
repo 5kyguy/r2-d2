@@ -73,7 +73,7 @@ command -v limine &>/dev/null || abort "Limine bootloader"
 [[ $(findmnt -n -o FSTYPE /) == "btrfs" ]] || abort "Btrfs root filesystem"
 
 # Must have LUKS-encrypted root filesystem
-root_is_encrypted || abort "LUKS-encrypted root filesystem"
+root_is_encrypted || abort "LUKS-encrypted root filesystem; continuing skips SDDM autologin and the passwordless keyring"
 
 # Cleared all guards
 echo "Guards: OK"
