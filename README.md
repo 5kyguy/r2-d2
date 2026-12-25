@@ -6,10 +6,10 @@ R2-D2 is my own config and setup on top of **Arch Linux** — a modern, opiniona
 curl -fsSL https://raw.githubusercontent.com/5kyguy/r2-d2/refs/heads/master/boot.sh | bash
 ```
 
-R2-D2 was originally forked from [Omarchy](https://github.com/basecamp/omarchy) and has since diverged into its own distribution.
+R2-D2 was originally forked from [Omarchy](https://github.com/basecamp/omarchy) and has since diverged into its own distribution. Omarchy is Copyright (c) David Heinemeier Hansson and is used under the MIT License.
 
 Releases are tagged `vX.Y.Z` with notes from [CHANGELOG.md](CHANGELOG.md); pushing a tag publishes the GitHub release in CI.
 
 ## License
 
-R2-D2 is released under the [MIT License](https://opensource.org/licenses/MIT).
+R2-D2 is released under the [MIT License](LICENSE).
