@@ -1,5 +1,6 @@
--- hypridle (idle lock) is off by default; r2-d2-toggle-idle enables it and
--- persists the choice in the toggle state file, honored here on every login.
+-- hypridle (idle lock) runs only while its toggle state file exists.
+-- Fresh installs seed that file once; r2-d2-toggle-idle flips it and the
+-- choice persists, honored here on every login.
 
 hl.on("hyprland.start", function()
   -- Clear built-in display toggle state on login (session-only, resets on reboot)

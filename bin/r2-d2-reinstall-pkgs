@@ -3,6 +3,8 @@ set -e
 
 # Reinstall all default R2-D2 packages from the stable channel and downgrade any packages that are too new.
 
+R2D2_PATH="${R2D2_PATH:-$HOME/.local/share/r2-d2}"
+
 # Set the package repository to the stable mirrors
 r2-d2-refresh-pacman
 
@@ -12,3 +14,6 @@ sudo pacman -Suu --noconfirm
 # Ensure all packages are installed
 mapfile -t packages < <(grep -v '^#' "$R2D2_PATH/install/r2-d2-base.packages" | grep -v '^$')
 sudo pacman -Syu --noconfirm --needed "${packages[@]}"
+
+# Matching CPU microcode is no longer in the unconditional base list.
+bash "$R2D2_PATH/install/config/hardware/microcode.sh"

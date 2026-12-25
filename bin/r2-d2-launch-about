@@ -2,5 +2,4 @@
 
 # Launch the fastfetch TUI that gives information about the current system.
 
-launch="bash -c 'fastfetch; read -n 1 -s'"
-exec r2-d2-launch-or-focus "org.r2d2.$(basename "$launch")" "r2-d2-launch-tui $launch"
+exec r2-d2-launch-or-focus "org.r2d2.bash" r2-d2-launch-tui bash -c 'fastfetch; read -n 1 -s'

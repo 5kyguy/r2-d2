@@ -3,6 +3,7 @@
 run_logged $R2D2_INSTALL/config/config.sh
 run_logged $R2D2_INSTALL/config/voxtype.sh
 run_logged $R2D2_INSTALL/config/default-config.sh
+run_logged $R2D2_INSTALL/config/idle-lock.sh
 run_logged $R2D2_INSTALL/config/wireplumber.sh
 run_logged $R2D2_INSTALL/config/theme.sh
 run_logged $R2D2_INSTALL/config/branding.sh
@@ -26,6 +27,7 @@ run_logged $R2D2_INSTALL/config/makima.sh
 run_logged $R2D2_INSTALL/config/kernel-modules-hook.sh
 run_logged $R2D2_INSTALL/config/wifi-powersave-rules.sh
 run_logged $R2D2_INSTALL/config/plocate-ac-only.sh
+run_logged $R2D2_INSTALL/config/hardware/microcode.sh
 run_logged $R2D2_INSTALL/config/hardware/network.sh
 run_logged $R2D2_INSTALL/config/hardware/set-wireless-regdom.sh
 run_logged $R2D2_INSTALL/config/hardware/bluetooth.sh

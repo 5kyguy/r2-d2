@@ -3,6 +3,31 @@ set -e
 
 # Reinstall the R2-D2 configuration directory from the git source.
 
-git clone "https://github.com/5kyguy/r2-d2.git" ~/.local/share/r2-d2-new >/dev/null
-mv $R2D2_PATH ~/.local/share/r2-d2-old
-mv ~/.local/share/r2-d2-new $R2D2_PATH
+R2D2_PATH="${R2D2_PATH:-$HOME/.local/share/r2-d2}"
+new_dir="$HOME/.local/share/r2-d2-new"
+old_dir="$HOME/.local/share/r2-d2-old"
+
+if [[ -z $R2D2_PATH || $R2D2_PATH == "/" ]]; then
+  echo "Error: R2D2_PATH is not a safe path" >&2
+  exit 1
+fi
+
+# Clear leftovers from an interrupted earlier run so the clone and moves below
+# cannot fail on existing directories.
+if [[ -n $new_dir && -e $new_dir ]]; then
+  rm -rf "$new_dir"
+fi
+
+if [[ -n $old_dir && -e $old_dir ]]; then
+  if [[ -e $R2D2_PATH ]]; then
+    rm -rf "$old_dir"
+  else
+    # The earlier run moved the install aside but never put the new clone in
+    # place, so the old directory is the only copy: restore it instead.
+    mv "$old_dir" "$R2D2_PATH"
+  fi
+fi
+
+git clone "https://github.com/5kyguy/r2-d2.git" "$new_dir" >/dev/null
+mv "$R2D2_PATH" "$old_dir"
+mv "$new_dir" "$R2D2_PATH"

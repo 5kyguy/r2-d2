@@ -49,7 +49,7 @@ The daemon listens on a Unix socket (`~/.local/state/k2so/k2so.sock`) — only l
 
 ## MCP tools
 
-**R2-D2** tools are registered in OpenCode as `r2d2_*` via the `mcp.r2d2` block in your `opencode.json`. Enabled tools are controlled by `config/r2-d2/mcp.toml`:
+**R2-D2** tools are registered in OpenCode as `r2d2_*` via the `mcp.r2d2` block in your `opencode.json`. Enabled tools are controlled by `${XDG_CONFIG_HOME:-$HOME/.config}/r2-d2/mcp.toml`, falling back to the repo default `config/r2-d2/mcp.toml` when the user file is absent:
 
 - `lock_screen`, `screenshot`, `ocr`, `battery_remaining`
 - `toggle_nightlight`, `toggle_waybar`, `toggle_notification_silencing`, `notification_dismiss`
