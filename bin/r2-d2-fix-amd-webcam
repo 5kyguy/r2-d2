@@ -47,7 +47,7 @@ KVER=$(uname -r)
 if ! pacman -Q base-devel >/dev/null 2>&1 ||
   ! pacman -Q linux-headers >/dev/null 2>&1; then
   echo "Installing build dependencies..."
-  sudo pacman -S --noconfirm --needed base-devel linux-headers
+  r2-d2-pkg-add base-devel linux-headers
 fi
 
 # ── Clone ────────────────────────────────────────────────────────────────
