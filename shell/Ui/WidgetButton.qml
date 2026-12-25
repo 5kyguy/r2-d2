@@ -30,7 +30,7 @@ Item {
   property string accessibleName: ""
   property var registeredBar: null
 
-  Accessible.role: Accessible.Button
+  Accessible.role: root.pressable ? Accessible.Button : Accessible.StaticText
   Accessible.name: root.accessibleName !== "" ? root.accessibleName : (root.tooltipText !== "" ? root.tooltipText : root.text)
 
   signal pressed(int button)

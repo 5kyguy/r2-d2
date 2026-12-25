@@ -20,8 +20,7 @@ WidgetButton {
   fixedWidth: vertical ? -1 : slotSize
   fixedHeight: vertical ? slotSize : -1
 
-  Accessible.role: Accessible.Button
-  Accessible.name: root.accessibleName !== "" ? root.accessibleName : (root.tooltipText !== "" ? root.tooltipText : root.text)
+  Accessible.name: root.accessibleName !== "" ? root.accessibleName : root.tooltipText
 
   Item {
     id: opticalCanvas

@@ -11,6 +11,10 @@ BarWidget {
   property var prevCpu: null
   property bool sampling: false
   property bool awaitingStat: false
+  property bool statInflight: false
+  property bool resampleAfterInflight: false
+  property int sampleGen: 0
+  property int inflightGen: 0
   implicitWidth: button.implicitWidth
   implicitHeight: button.implicitHeight
 
@@ -44,16 +48,36 @@ BarWidget {
 
   function beginSample() {
     if (!root.barShown || root.sampling) return
+    if (root.statInflight) {
+      root.resampleAfterInflight = true
+      return
+    }
+    root.sampleGen += 1
+    root.inflightGen = root.sampleGen
     root.sampling = true
     root.prevCpu = null
     root.awaitingStat = true
+    root.statInflight = true
     statFile.reload()
   }
 
-  function applyStat(raw) {
-    if (!root.awaitingStat) return
+  function finishInflight() {
+    root.statInflight = false
     root.awaitingStat = false
-    if (!root.sampling || !root.barShown) {
+    if (root.resampleAfterInflight && root.barShown) {
+      root.resampleAfterInflight = false
+      root.sampling = false
+      root.beginSample()
+      return true
+    }
+    root.resampleAfterInflight = false
+    return false
+  }
+
+  function applyStat(raw) {
+    var stale = root.inflightGen !== root.sampleGen
+    if (root.finishInflight()) return
+    if (stale || !root.sampling || !root.barShown) {
       root.sampling = false
       return
     }
@@ -82,7 +106,7 @@ BarWidget {
     printErrors: false
     onLoaded: root.applyStat(text())
     onLoadFailed: {
-      root.awaitingStat = false
+      if (root.finishInflight()) return
       root.sampling = false
     }
   }
@@ -100,21 +124,26 @@ BarWidget {
     interval: 200
     repeat: false
     onTriggered: {
-      if (root.barShown && root.sampling) {
-        root.awaitingStat = true
-        statFile.reload()
+      if (!root.barShown || !root.sampling) return
+      if (root.statInflight) {
+        root.resampleAfterInflight = true
+        return
       }
+      root.inflightGen = root.sampleGen
+      root.awaitingStat = true
+      root.statInflight = true
+      statFile.reload()
     }
   }
 
   onBarShownChanged: {
     if (!root.barShown) {
       sampleGap.stop()
+      root.sampleGen += 1
       root.sampling = false
       root.awaitingStat = false
+      root.resampleAfterInflight = false
       root.prevCpu = null
-    } else {
-      root.beginSample()
     }
   }
 }

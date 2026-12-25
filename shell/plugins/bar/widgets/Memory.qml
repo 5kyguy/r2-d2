@@ -40,6 +40,7 @@ BarWidget {
   FileView {
     id: memFile
     path: "/proc/meminfo"
+    preload: false
     printErrors: false
     onLoaded: root.applyMeminfo(text())
   }
@@ -51,6 +52,4 @@ BarWidget {
     triggeredOnStart: true
     onTriggered: memFile.reload()
   }
-
-  onBarShownChanged: if (root.barShown) memFile.reload()
 }
