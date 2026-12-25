@@ -70,7 +70,7 @@ Sources: `amd-isp-kernel/drivers/media/platform/amd/isp4/` (11 `.c` files + head
 
 Multiple patches needed to build against mainline kernels:
 
-**1. Replace amdgpu internal buffer API with exported ISP API**
+#### 1. Replace amdgpu internal buffer API with exported ISP API
 
 AMD's driver calls `amdgpu_bo_create_kernel` / `amdgpu_bo_free_kernel` and `amdgpu_bo_create_isp_user` / `amdgpu_bo_free_isp_user` — these are local (unexported) symbols. Replace with the mainline-exported equivalents:
 
@@ -85,7 +85,7 @@ In `isp_hwa.c`: replace buffer alloc/free calls and remove `struct amdgpu_device
 
 In `isp_core.c`: replace user buffer alloc/free, rename `vb2_amdgpu_attachment` to `vb2_isp_attachment`.
 
-**2. Replace amdgpu types with ISP types**
+#### 2. Replace amdgpu types with ISP types
 
 In `isp_common.h`:
 

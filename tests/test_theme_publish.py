@@ -14,7 +14,7 @@ REPO = Path(__file__).resolve().parents[1]
 
 class ThemePublishTests(unittest.TestCase):
     def setUp(self):
-        self.temp = tempfile.TemporaryDirectory(prefix='r2d2-publish-', dir=os.environ.get('TMPDIR', tempfile.gettempdir()))
+        self.temp = tempfile.TemporaryDirectory(prefix='r2d2-publish-', dir=os.environ.get("TMPDIR") or tempfile.gettempdir())
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
         self.repo = self.root / 'repo'

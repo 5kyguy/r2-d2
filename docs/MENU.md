@@ -8,7 +8,7 @@ The **R2-D2 menu** is the command bar opened on the menu tree (`bin/r2-d2-menu` 
 
 ## Main menu
 
-**Apps → Trigger → Setup → Restart → Install → Update → Remove → About → System**
+Apps → Trigger → Setup → Restart → Install → Update → Remove → About → System
 
 | Entry | Action |
 | ----- | ------ |
