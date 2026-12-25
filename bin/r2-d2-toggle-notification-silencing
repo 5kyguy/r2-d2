@@ -1,15 +1,40 @@
 #!/bin/bash
 
+# Toggle den-den-mushi's do-not-disturb and say which way it went.
+#
+# A missing daemon or a failed toggle exits 1 without claiming a change:
+# the old "Enabled notifications" toast fired whenever the toggle printed
+# nothing.
+
 daemon="${HOME}/.local/bin/den-den-mushi"
 if [[ ! -x $daemon ]]; then
   daemon=$(command -v den-den-mushi || true)
 fi
-state=$([[ -n $daemon ]] && "$daemon" dnd toggle || true)
 
-if [[ $state == "on" ]]; then
-  r2-d2-notification-send --app-name r2-d2-action "󰂛    Silenced notifications"
-else
-  r2-d2-notification-send --app-name r2-d2-action "󰂚    Enabled notifications"
+fail() {
+  echo "r2-d2-toggle-notification-silencing: $1" >&2
+  r2-d2-notification-send --app-name r2-d2-action -u critical "Could not toggle notification silencing" "$1" >/dev/null 2>&1 || true
+  exit 1
+}
+
+if [[ -z $daemon ]]; then
+  fail "den-den-mushi is not installed"
 fi
+
+if ! state=$("$daemon" dnd toggle 2>/dev/null); then
+  fail "den-den-mushi dnd toggle failed"
+fi
+
+case "$state" in
+on)
+  r2-d2-notification-send --app-name r2-d2-action "󰂛    Silenced notifications"
+  ;;
+off)
+  r2-d2-notification-send --app-name r2-d2-action "󰂚    Enabled notifications"
+  ;;
+*)
+  fail "unexpected dnd state: $state"
+  ;;
+esac
 
 r2-d2-shell -q r2-d2.indicators refresh || true

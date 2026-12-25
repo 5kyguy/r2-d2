@@ -15,12 +15,25 @@
 # Talks to com.skyguy.DenDenMushi with busctl, so it needs no den-den-mushi
 # CLI newer than v0.2.0. Without the daemon on the bus, get prints
 # "unavailable" and every form exits 1.
+#
+# den-den-mushi after v0.3.0 owns the control object under its own bus name,
+# com.skyguy.DenDenMushi. v0.3.0 and older export it under
+# org.freedesktop.Notifications instead, so that name is the fallback, used
+# only while com.skyguy.DenDenMushi has no owner.
 
 set -euo pipefail
 
-dest=org.freedesktop.Notifications
+dest=com.skyguy.DenDenMushi
 path=/com/skyguy/DenDenMushi
 iface=com.skyguy.DenDenMushi
+
+# Ask the bus who owns the name instead of reading a failed call's error, so
+# a real failure from a running daemon is never retried on the old name.
+owner=$(busctl --user call org.freedesktop.DBus /org/freedesktop/DBus \
+  org.freedesktop.DBus NameHasOwner s "$dest" 2>/dev/null || true)
+if [[ $owner != "b true" ]]; then
+  dest=org.freedesktop.Notifications
+fi
 fields=(timeout_low_ms timeout_normal_ms history_max history_persist motion margin)
 
 call() {
