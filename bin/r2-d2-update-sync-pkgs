@@ -11,6 +11,9 @@ if ((${#packages[@]} > 0)); then
   r2-d2-pkg-add "${packages[@]}"
 fi
 
+# Matching CPU microcode is no longer in the unconditional base list.
+bash "$R2D2_PATH/install/config/hardware/microcode.sh"
+
 if [[ -f $R2D2_PATH/install/r2-d2-base.aur.packages ]]; then
   mapfile -t aur_packages < <(grep -v '^#' "$R2D2_PATH/install/r2-d2-base.aur.packages" | grep -v '^$')
   skip_file="$HOME/.local/state/r2-d2/skipped-aur-packages"

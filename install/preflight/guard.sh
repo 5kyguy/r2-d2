@@ -51,5 +51,10 @@ command -v limine &>/dev/null || abort "Limine bootloader"
 # Must have btrfs root filesystem
 [[ $(findmnt -n -o FSTYPE /) == "btrfs" ]] || abort "Btrfs root filesystem"
 
+# Untested hardware: warn only. Primary tested machine is HP ZBook Ultra G1a / AMD.
+if ! r2-d2-hw-tested; then
+  echo -e "\e[33mWarning: R2-D2 is primarily tested on HP ZBook Ultra G1a (AMD). Other hardware may need extra setup.\e[0m" >&2
+fi
+
 # Cleared all guards
 echo "Guards: OK"

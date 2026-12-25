@@ -1,0 +1,11 @@
+#!/bin/bash
+
+# Returns true on the primary tested machine: HP ZBook Ultra G1a with an AMD CPU.
+
+r2-d2-hw-zbook || exit 1
+r2-d2-hw-cpu-amd || exit 1
+
+product=""
+[[ -r /sys/class/dmi/id/product_name ]] && product=$(</sys/class/dmi/id/product_name)
+[[ $product == *"ZBook Ultra G1a"* ]] || exit 1
+exit 0

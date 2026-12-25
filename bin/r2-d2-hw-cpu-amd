@@ -1,0 +1,16 @@
+#!/bin/bash
+
+# Returns true when the CPU vendor is AuthenticAMD.
+# For use in conditionals: r2-d2-hw-cpu-amd && r2-d2-pkg-add amd-ucode
+
+[[ -r /proc/cpuinfo ]] || exit 1
+
+while IFS= read -r line || [[ -n $line ]]; do
+  [[ $line == vendor_id* ]] || continue
+  vendor=${line#*:}
+  vendor=${vendor#"${vendor%%[![:space:]]*}"}
+  [[ $vendor == "AuthenticAMD" ]] && exit 0
+  exit 1
+done </proc/cpuinfo
+
+exit 1
