@@ -7,6 +7,10 @@ BarWidget {
   moduleName: "r2-d2.cpu"
 
   property string label: "󰍛 --%"
+  readonly property bool barShown: !root.bar || root.bar.barHidden !== true
+  property var prevCpu: null
+  property bool sampling: false
+  property bool awaitingStat: false
   implicitWidth: button.implicitWidth
   implicitHeight: button.implicitHeight
 
@@ -22,22 +26,95 @@ BarWidget {
     }
   }
 
-  Process {
-    id: probe
-    // Sum user through steal only. guest and guest_nice are already inside user
-    // and nice, and a bash `read` dumps those leftover columns into the last
-    // variable, which awk then tries to open as a file.
-    command: ["awk", "BEGIN { while ((getline < \"/proc/stat\") > 0) { if ($1 == \"cpu\") { idle1 = $5; limit = NF < 9 ? NF : 9; for (i = 2; i <= limit; i++) t1 += $i; break } } close(\"/proc/stat\"); system(\"sleep 0.2\"); while ((getline < \"/proc/stat\") > 0) { if ($1 == \"cpu\") { idle2 = $5; limit = NF < 9 ? NF : 9; for (i = 2; i <= limit; i++) t2 += $i; break } } close(\"/proc/stat\"); dt = t2 - t1; if (dt <= 0) dt = 1; printf \"%d\\n\", (dt - (idle2 - idle1)) * 100 / dt }"]
-    stdout: SplitParser {
-      onRead: function(line) { root.label = "󰍛 " + String(line).trim() + "%" }
+  // Sum user through steal only. guest and guest_nice are already inside user
+  // and nice, matching the previous /proc/stat awk sampler.
+  function parseCpu(raw) {
+    var lines = String(raw || "").split("\n")
+    for (var i = 0; i < lines.length; i++) {
+      var parts = lines[i].trim().split(/\s+/)
+      if (parts[0] !== "cpu") continue
+      var idle = parseInt(parts[4], 10) || 0
+      var limit = Math.min(parts.length, 9)
+      var total = 0
+      for (var j = 1; j < limit; j++) total += parseInt(parts[j], 10) || 0
+      return { idle: idle, total: total }
+    }
+    return null
+  }
+
+  function beginSample() {
+    if (!root.barShown || root.sampling) return
+    root.sampling = true
+    root.prevCpu = null
+    root.awaitingStat = true
+    statFile.reload()
+  }
+
+  function applyStat(raw) {
+    if (!root.awaitingStat) return
+    root.awaitingStat = false
+    if (!root.sampling || !root.barShown) {
+      root.sampling = false
+      return
+    }
+    var sample = root.parseCpu(raw)
+    if (!sample) {
+      root.sampling = false
+      return
+    }
+    if (root.prevCpu === null) {
+      root.prevCpu = sample
+      sampleGap.restart()
+      return
+    }
+    var dt = sample.total - root.prevCpu.total
+    if (dt <= 0) dt = 1
+    var pct = Math.trunc((dt - (sample.idle - root.prevCpu.idle)) * 100 / dt)
+    root.label = "󰍛 " + pct + "%"
+    root.sampling = false
+    root.prevCpu = null
+  }
+
+  FileView {
+    id: statFile
+    path: "/proc/stat"
+    preload: false
+    printErrors: false
+    onLoaded: root.applyStat(text())
+    onLoadFailed: {
+      root.awaitingStat = false
+      root.sampling = false
     }
   }
 
   Timer {
     interval: 5000
-    running: true
+    running: root.barShown
     repeat: true
     triggeredOnStart: true
-    onTriggered: if (!probe.running) probe.running = true
+    onTriggered: root.beginSample()
+  }
+
+  Timer {
+    id: sampleGap
+    interval: 200
+    repeat: false
+    onTriggered: {
+      if (root.barShown && root.sampling) {
+        root.awaitingStat = true
+        statFile.reload()
+      }
+    }
+  }
+
+  onBarShownChanged: {
+    if (!root.barShown) {
+      sampleGap.stop()
+      root.sampling = false
+      root.awaitingStat = false
+      root.prevCpu = null
+    } else {
+      root.beginSample()
+    }
   }
 }

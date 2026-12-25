@@ -27,7 +27,11 @@ Item {
   property bool hasVisualContent: text !== ""
   property var revealHost: bar
   property string tooltipText: ""
+  property string accessibleName: ""
   property var registeredBar: null
+
+  Accessible.role: Accessible.Button
+  Accessible.name: root.accessibleName !== "" ? root.accessibleName : (root.tooltipText !== "" ? root.tooltipText : root.text)
 
   signal pressed(int button)
   signal wheelMoved(int delta)
