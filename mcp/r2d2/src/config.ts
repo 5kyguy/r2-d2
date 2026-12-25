@@ -1,10 +1,33 @@
-import { readFile } from "node:fs/promises";
+import { access, readFile } from "node:fs/promises";
+import { homedir } from "node:os";
 import { join } from "node:path";
 import { parse } from "smol-toml";
 import { r2d2Path } from "./exec.js";
 
+function userMcpConfigPath(): string {
+  const configHome = process.env.XDG_CONFIG_HOME || join(homedir(), ".config");
+  return join(configHome, "r2-d2", "mcp.toml");
+}
+
+function repoMcpConfigPath(): string {
+  return join(r2d2Path(), "config", "r2-d2", "mcp.toml");
+}
+
+async function resolveMcpConfigPath(): Promise<string> {
+  const userPath = userMcpConfigPath();
+  try {
+    await access(userPath);
+    return userPath;
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException).code === "ENOENT") {
+      return repoMcpConfigPath();
+    }
+    throw err;
+  }
+}
+
 export async function loadEnabledTools(allTools: string[]): Promise<Set<string>> {
-  const configPath = join(r2d2Path(), "config", "r2-d2", "mcp.toml");
+  const configPath = await resolveMcpConfigPath();
   try {
     const text = await readFile(configPath, "utf8");
     const raw = parse(text) as { tools?: Record<string, boolean> };
