@@ -232,9 +232,19 @@ Panel {
     id: button
     anchors.fill: parent
     bar: root.bar
-    text: "󰡣"
-    // The snail dims while notifications are silenced.
-    foreground: root.dnd ? root.dim : root.fg
+    accessibleName: "Notifications"
+    tooltipText: "Notifications"
+    // The pixel icon dims while notifications are silenced.
+    iconComponent: Component {
+      Image {
+        anchors.fill: parent
+        source: Qt.resolvedUrl("den-den-mushi.png")
+        fillMode: Image.PreserveAspectFit
+        smooth: false
+        mipmap: false
+        opacity: root.dnd ? 0.4 : 1
+      }
+    }
     onPressed: root.toggle()
   }
 
@@ -275,12 +285,14 @@ Panel {
           : root.unavailable ? "daemon not running"
           : Model.heroMeta(root.report, root.dnd)
         iconComponent: Component {
-          Text {
-            textFormat: Text.PlainText
-            text: button.text
-            color: root.dnd ? root.dim : root.fg
-            font.family: root.family
-            font.pixelSize: Style.font.display
+          Image {
+            width: Style.font.display
+            height: Style.font.display
+            source: Qt.resolvedUrl("den-den-mushi.png")
+            fillMode: Image.PreserveAspectFit
+            smooth: false
+            mipmap: false
+            opacity: root.dnd ? 0.4 : 1
           }
         }
         trailingControl: Component {

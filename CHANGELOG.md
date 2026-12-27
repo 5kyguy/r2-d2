@@ -11,6 +11,16 @@ see the [Releases page](https://github.com/5kyguy/r2-d2/releases).
 Versioning starts at 0.1.0 under R2-D2's own identity. The `v2`/`v3` tags in
 the history are Omarchy's, inherited from the fork.
 
+## [Unreleased]
+
+### Added
+
+- **Den-den-mushi icon**: the bar widget and its settings panel use the
+  16×16 pixel icon, and `applications/den-den-mushi.desktop` opens the
+  notification panel with `Icon=den-den-mushi`.
+- **Robin icon**: `applications/icons/robin.png` is the 16×16 pixel mark,
+  scaled with nearest neighbor for the menu.
+
 ## [0.2.1] - 2026-12-25
 
 ### Added
