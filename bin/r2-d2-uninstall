@@ -404,6 +404,21 @@ remove_session_system_files() {
   sudo_run rm -rf /usr/share/plymouth/themes/r2-d2
   sudo_run rm -f /etc/keyd/default.conf /etc/keyd/zbook-copilot /etc/keyd/zbook-copilot.conf
   sudo_run rm -f /etc/pam.d/r2-d2-lock-password /etc/pam.d/r2-d2-lock-fingerprint
+  # Fingerprint and FIDO2 setup prepend a PAM module to sudo. Leaving that
+  # line after the desktop is gone can make the next sudo prompt fail, or
+  # wait on a reader the TTY user is not using.
+  if [[ -f /etc/pam.d/sudo ]] && grep -q pam_fprintd.so /etc/pam.d/sudo; then
+    sudo_run sed -i '/pam_fprintd\.so/d' /etc/pam.d/sudo
+  fi
+  if [[ -f /etc/pam.d/polkit-1 ]] && grep -q pam_fprintd.so /etc/pam.d/polkit-1; then
+    sudo_run sed -i '/pam_fprintd\.so/d' /etc/pam.d/polkit-1
+  fi
+  if [[ -f /etc/pam.d/sudo ]] && grep -q pam_u2f.so /etc/pam.d/sudo; then
+    sudo_run sed -i '/pam_u2f\.so/d' /etc/pam.d/sudo
+  fi
+  if [[ -f /etc/pam.d/polkit-1 ]] && grep -q pam_u2f.so /etc/pam.d/polkit-1; then
+    sudo_run sed -i '/pam_u2f\.so/d' /etc/pam.d/polkit-1
+  fi
   sudo_run rm -f /etc/sudoers.d/r2-d2-dns /etc/sudoers.d/r2-d2-tzupdate /etc/sudoers.d/r2-d2-watchcat
   sudo_run rm -f /etc/sudoers.d/first-run /etc/sudoers.d/99-r2-d2-installer-reboot
   sudo_run rm -f /usr/local/bin/r2-d2-setup-dns

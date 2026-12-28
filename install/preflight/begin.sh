@@ -4,10 +4,18 @@
 # prints lines that would shift the monitor's rows and wreck the display.
 # The keeper refreshes them for the rest of the install so long phases (AUR
 # downloads, model downloads) never outlast sudo's timestamp.
-sudo -v
-start_sudo_keeper
+restore_tty
+if ! sudo -v; then
+  R2D2_SUDO_AUTH_FAILED=1
+  echo "sudo authentication failed."
+  echo "If the password is correct, the account may be locked after repeated failures."
+  echo "Wait two minutes, or from a root shell run: faillock --user $USER --reset"
+  exit 1
+fi
 
 clear_logo
 echo
 # The live monitor paints the status bar and log lines below the logo
 start_install_log
+# Start the keeper after the log exists so a failed refresh is recorded.
+start_sudo_keeper

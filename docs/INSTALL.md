@@ -92,7 +92,7 @@ If you want all default configs reset, use `r2-d2-reinstall-configs`. If you wan
 **Phase 1 — Preflight** (`install/preflight/all.sh`)
 
 - **guard.sh** — Check vanilla Arch, not root, x86_64, Secure Boot off, no GNOME or KDE, Limine, and a Btrfs root; warn on untested hardware
-- **begin.sh** — Clear screen, show “Installing…”, start install log
+- **begin.sh** — Ask for sudo, clear the screen, start the install log, and keep the sudo ticket warm. A failed password prompt restores the terminal first. If the password is correct and sudo still rejects it, the account may be locked by `pam_faillock`.
 - **pacman.sh** — Install base-devel; copy pacman.conf and mirrorlist; full sync and upgrade (`pacman -Syyuu`)
 - **migrations.sh** — Prepare migration state directory; migrations run at end of install (r2-d2-migrate)
 - **first-run-mode.sh** — Create first-run marker and sudoers entries for post-login cleanup
@@ -179,4 +179,4 @@ Hyprland `input.lua` sets `kb_options = "caps:none"` so injected Caps Lock event
 - **Refresh one config file** — `r2-d2-refresh-config <path>`
 - **Install package** — `r2-d2-pkg-add <pkg>`, or use the menu (Install → Package / AUR / etc.)
 - **Remove package** — `r2-d2-pkg-remove`, or menu (Remove → …)
-- **Uninstall R2-D2** — `r2-d2-uninstall` (or **Remove → Uninstall R2-D2**). Removes the desktop, SDDM, Plymouth, and R2-D2 boot branding, then reboots on its own to a TTY login. Session packages always go. Extra packages such as Chromium and Docker stay unless you confirm their removal. Limine, LUKS, Btrfs, NetworkManager, and personal files stay. Preview with `r2-d2-uninstall --dry-run`. Output is appended to `/var/log/r2-d2-install.log`.
+- **Uninstall R2-D2** — `r2-d2-uninstall` (or **Remove → Uninstall R2-D2**). Removes the desktop, SDDM, Plymouth, and R2-D2 boot branding, then reboots on its own to a TTY login. Session packages always go. Extra packages such as Chromium and Docker stay unless you confirm their removal. Limine, LUKS, Btrfs, NetworkManager, and personal files stay. Fingerprint and FIDO2 lines are removed from sudo and polkit so the TTY login can use the password. Preview with `r2-d2-uninstall --dry-run`. Output is appended to `/var/log/r2-d2-install.log`.

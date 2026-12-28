@@ -60,6 +60,7 @@ if [[ -t 0 && -t 1 ]] && ((r2d2_need_name || r2d2_need_email)); then
   if ((r2d2_need_email)); then
     R2D2_USER_EMAIL=$(r2d2_identification_prompt "Email" "$R2D2_USER_EMAIL")
   fi
+  restore_tty
 fi
 
 export R2D2_USER_NAME R2D2_USER_EMAIL

@@ -8,6 +8,21 @@ show_cursor() {
   printf "\033[?25h"
 }
 
+# gum and a failed sudo prompt can leave the terminal in raw mode. The next
+# password read then does not match what was typed, and each miss counts
+# toward pam_faillock. Restore a normal line mode before any sudo prompt.
+restore_tty() {
+  if [[ -e /dev/tty ]]; then
+    stty sane </dev/tty 2>/dev/null || true
+  fi
+  show_cursor
+}
+
+sudo_lockout_hint() {
+  gum style "If the password is correct, the account may be locked after repeated failures."
+  gum style "Wait two minutes, or from a root shell run: faillock --user $USER --reset"
+}
+
 # Display signal lines from the install log (failures, errors, warnings),
 # preferring them over the raw tail so the cause isn't buried under package
 # noise. Falls back to the raw tail when nothing matches.
@@ -52,7 +67,7 @@ show_failed_script_or_command() {
     gum style "Failed script: $CURRENT_SCRIPT"
   else
     # Truncate long command lines to fit the display
-    local cmd="$BASH_COMMAND"
+    local cmd="${FAILED_COMMAND:-$BASH_COMMAND}"
     local max_cmd_width=${LOG_LINE_WIDTH:-$((LOGO_WIDTH - 4))}
 
     if ((${#cmd} > max_cmd_width)); then
@@ -76,17 +91,21 @@ restore_outputs() {
   fi
 }
 
-# Error handler
+# Error handler. The exit status and failed command must be saved before any
+# other command runs: the guard below used to overwrite $?, so the menu always
+# reported exit code 0.
 catch_errors() {
+  local saved_status=$?
+  local saved_command=$BASH_COMMAND
+  local exit_code=${1:-$saved_status}
+  local failed_command=${2:-${FAILED_COMMAND:-$saved_command}}
+
   # Prevent recursive error handling
   if [[ $ERROR_HANDLING == "true" ]]; then
     return
-  else
-    ERROR_HANDLING=true
   fi
-
-  # Store exit code immediately before it gets overwritten
-  local exit_code=$?
+  ERROR_HANDLING=true
+  FAILED_COMMAND=$failed_command
 
   set +e
   set +o pipefail
@@ -97,15 +116,20 @@ catch_errors() {
   # eat the typed password. Retries re-authenticate visibly via begin.sh.
   stop_sudo_keeper
   restore_outputs
+  restore_tty
 
   clear_logo
-  show_cursor
 
   gum style --foreground 1 --padding "1 0 1 $PADDING_LEFT" "R2-D2 installation stopped!"
   show_log_tail
 
   gum style "This command halted with exit code $exit_code:"
   show_failed_script_or_command
+
+  if [[ ${R2D2_SUDO_AUTH_FAILED:-} == 1 || $failed_command == "sudo -v" ]] || grep -q 'sudo credentials expired' "$R2D2_INSTALL_LOG_FILE" 2>/dev/null; then
+    echo
+    sudo_lockout_hint
+  fi
 
   # Offer options menu
   while true; do
@@ -115,11 +139,14 @@ catch_errors() {
     options+=("Exit")
 
     choice=$(gum choose "${options[@]}" --header "What would you like to do?" --height 5 --padding "1 $PADDING_LEFT")
+    restore_tty
 
     case "$choice" in
     "Retry installation")
-      bash ~/.local/share/r2-d2/install.sh
-      break
+      # Replace this process. Returning used to resume the failed install
+      # with errexit off, so every later script could fail and still continue.
+      exec bash "$HOME/.local/share/r2-d2/install.sh"
+      exit 1
       ;;
     "View full log")
       if command -v less &>/dev/null; then
@@ -127,6 +154,7 @@ catch_errors() {
       else
         tail "$R2D2_INSTALL_LOG_FILE"
       fi
+      restore_tty
       ;;
     "Exit" | "")
       exit 1
@@ -149,7 +177,9 @@ start_sudo_keeper() {
 
   (
     while true; do
-      sudo -n -v 2>/dev/null || true
+      if ! sudo -n -v >>"${R2D2_INSTALL_LOG_FILE:-/dev/null}" 2>&1; then
+        echo "ERROR: sudo keeper could not refresh credentials" >>"${R2D2_INSTALL_LOG_FILE:-/dev/null}"
+      fi
       sleep 60
     done
   ) &
@@ -167,12 +197,14 @@ stop_sudo_keeper() {
 # Exit handler - ensures cleanup happens on any exit
 exit_handler() {
   local exit_code=$?
+  local failed_command=$BASH_COMMAND
 
   stop_sudo_keeper
+  restore_tty
 
   # Only run if we're exiting with an error and haven't already handled it
   if ((exit_code != 0)) && [[ $ERROR_HANDLING != "true" ]]; then
-    catch_errors
+    catch_errors "$exit_code" "$failed_command"
   else
     stop_log_output
     show_cursor

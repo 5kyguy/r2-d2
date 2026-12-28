@@ -27,6 +27,8 @@ the history are Omarchy's, inherited from the fork.
 - **Install log reset**: install removes `/var/log/r2-d2-install.log` before it starts. A leftover log is no longer painted onto the live monitor, so old rolling text cannot push the logo off the screen.
 - **Install progress bar**: the status line is centered under the logo instead of stretching from the logo's left edge to the right side of the screen.
 - **Install false failure**: limine-snapper no longer logs a red `command failed` when there is no leftover `Arch Linux Limine` EFI entry to remove.
+- **Install sudo failure**: the error screen now shows the real exit code, Retry replaces the failed install instead of continuing it, and the terminal is restored before the next password prompt. A leftover install log is removed before sudo so an old failure cannot be shown as the current one.
+- **Uninstall sudo PAM**: uninstall removes the fingerprint and FIDO2 lines that R2-D2 adds to sudo and polkit, so the TTY login can authenticate with the password again.
 - **Den-den-mushi bar icon**: the near-black pixel icon was invisible on the
   dark bar. It now sits on a faint white plate in the bar and the panel header.
 - **Den-den-mushi and Robin menu icons**: both sit on a white rounded tile so
