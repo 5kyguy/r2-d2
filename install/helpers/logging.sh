@@ -10,8 +10,8 @@ sanitize_log_lines() {
 # Compose the status bar line: current script, progress bar, elapsed time.
 build_install_status() {
   local scripts_done=$1 total_scripts=$2 current_script=$3 start_epoch=$4
-  local pad=${PADDING_LEFT:-0}
-  local width=${LOG_LINE_WIDTH:-80}
+  local term_width=${LOG_LINE_WIDTH:-80}
+  local width=$term_width
   # Leave the last column free. A row that fills the terminal width parks
   # the cursor in pending-wrap; the next paint can then scroll the screen.
   ((width > 1)) && width=$((width - 1))
@@ -30,18 +30,14 @@ build_install_status() {
   local mins=$((elapsed / 60))
   local secs=$((elapsed % 60))
 
-  # Fit the bar into the width left over after the fixed text. The status
-  # line must never exceed the terminal width: a wrapped monitor row puts
-  # a newline on the bottom row and scrolls the screen every frame. Drop
-  # the centering padding before shrinking the bar; hard-truncate last.
+  # Size the bar to the logo, then center the whole status line. Padding
+  # the line to the logo's left edge and stretching the bar to the right
+  # edge left the bar sitting to the right of the centered logo.
   local text="Installing: $name  ["
   local suffix="]  ${scripts_done}/${total_scripts}  ${mins}m ${secs}s"
-  local bar_width=$((width - pad - ${#text} - ${#suffix}))
-  if ((bar_width < 0)); then
-    bar_width=$((width - ${#text} - ${#suffix}))
-    pad=0
-  fi
-  ((bar_width < 0)) && bar_width=0
+  local logo_width=${LOGO_WIDTH:-60}
+  local bar_width=$((logo_width - ${#text} - ${#suffix}))
+  ((bar_width < 8)) && bar_width=8
   ((total_scripts < 1)) && total_scripts=1
 
   local filled=$((bar_width * scripts_done / total_scripts))
@@ -56,6 +52,8 @@ build_install_status() {
   done
 
   local status="$text$bar$suffix"
+  local pad=$(((term_width - ${#status}) / 2))
+  ((pad < 0)) && pad=0
   if ((pad > 0)); then
     status="$(printf '%*s' "$pad" '')$status"
   fi
@@ -143,7 +141,7 @@ start_log_output() {
       local row=$start_row
 
       # Row 0: the status bar (padding is embedded by build_install_status
-      # so the line can never exceed the width), aligned under the logo
+      # so the line can never exceed the width), centered under the logo
       status_display=$status
       if ((${#status_display} > max_line_width)); then
         status_display="${status_display:0:max_line_width-3}..."

@@ -20,6 +20,8 @@ the history are Omarchy's, inherited from the fork.
 ### Fixed
 
 - **Install monitor**: each status and log row is drawn at a fixed column. A newline no longer depends on the terminal returning the cursor, so the live install screen stays aligned and the logo stays put.
+- **Install progress bar**: the status line is centered under the logo instead of stretching from the logo's left edge to the right side of the screen.
+- **Install false failure**: limine-snapper no longer logs a red `command failed` when there is no leftover `Arch Linux Limine` EFI entry to remove.
 - **Den-den-mushi bar icon**: the near-black pixel icon was invisible on the
   dark bar. It now sits on a faint white plate in the bar and the panel header.
 - **Den-den-mushi and Robin menu icons**: both sit on a white rounded tile so

@@ -134,5 +134,9 @@ if [[ -n $EFI ]] && efibootmgr &>/dev/null; then
   # Remove the archinstall-created Limine entry (efivars are root-only too)
   while IFS= read -r bootnum; do
     sudo efibootmgr -b "$bootnum" -B >/dev/null 2>&1 || true
-  done < <(sudo efibootmgr | grep -E "^Boot[0-9]{4}\*? Arch Linux Limine" | sed 's/^Boot\([0-9]\{4\}\).*/\1/')
+  # grep exits 1 when archinstall left no "Arch Linux Limine" entry. That
+  # is a normal no-op, not a failed command: without || true the ERR trap
+  # paints a red failure and the trap text itself can be read as a boot
+  # number.
+  done < <(sudo efibootmgr | grep -E "^Boot[0-9]{4}\*? Arch Linux Limine" | sed 's/^Boot\([0-9]\{4\}\).*/\1/' || true)
 fi
