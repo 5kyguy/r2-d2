@@ -20,12 +20,12 @@ Install Arch Linux using archinstall, with the following options:
 Use this path for a fresh install, a repair, or when you want to reset the machine to the repo defaults — **online only**, from a running Arch system:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/5kyguy/r2-d2/refs/heads/master/boot.sh | bash
+curl -fsSL https://skyguy.dev/r2d2/install | bash
 ```
 
-This will:
+The short URL redirects to [boot.sh](../boot.sh) on `master`. The script will:
 
-1. **Bootstrap (boot.sh)** — Set a working mirror (`geo.mirror.pkgbuild.com`, Arch's official geoIP mirror), update pacman, install git, remove any existing `~/.local/share/r2-d2/`, clone `5kyguy/r2-d2` from the `master` branch, then source `install.sh`
+1. **Bootstrap (boot.sh)** — Set a working mirror (`geo.mirror.pkgbuild.com`, Arch's official geoIP mirror), update pacman, install git, clone `5kyguy/r2-d2` at the latest release by default, back up any existing `~/.local/share/r2-d2/`, then source `install.sh`
 2. **Run the installer** — Execute the full pipeline (preflight → packaging → config → login → post-install)
 
 `install/preflight/guard.sh` checks vanilla Arch, not root, x86_64, Secure Boot off, no GNOME or KDE, Limine, and a Btrfs root, and asks before continuing if one fails. On hardware other than HP ZBook Ultra G1a (AMD) it prints a non-blocking warning.
