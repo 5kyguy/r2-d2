@@ -19,6 +19,7 @@ the history are Omarchy's, inherited from the fork.
 
 ### Fixed
 
+- **Install monitor**: each status and log row is drawn at a fixed column. A newline no longer depends on the terminal returning the cursor, so the live install screen stays aligned and the logo stays put.
 - **Den-den-mushi bar icon**: the near-black pixel icon was invisible on the
   dark bar. It now sits on a faint white plate in the bar and the panel header.
 - **Den-den-mushi and Robin menu icons**: both sit on a white rounded tile so

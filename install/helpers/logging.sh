@@ -12,6 +12,9 @@ build_install_status() {
   local scripts_done=$1 total_scripts=$2 current_script=$3 start_epoch=$4
   local pad=${PADDING_LEFT:-0}
   local width=${LOG_LINE_WIDTH:-80}
+  # Leave the last column free. A row that fills the terminal width parks
+  # the cursor in pending-wrap; the next paint can then scroll the screen.
+  ((width > 1)) && width=$((width - 1))
 
   local name
   name=$(basename "${current_script:-starting...}")
@@ -76,16 +79,19 @@ start_log_output() {
   (
     # Row 0 is the status bar; the remaining rows show the log.
     # Paint from an absolute row and budget the rows so the last one painted
-    # is at most TERM_HEIGHT - 1: a frame that ends with a newline on the
-    # bottom row scrolls the terminal, and at 10 Hz that is a 10 rows/second
-    # roll that wrecks the display. Absolute positioning also survives stray
-    # lines above (prompts, echoes) that would stale a saved cursor.
+    # is at most TERM_HEIGHT - 1. Each row is then addressed on its own, so
+    # a missing carriage return cannot walk the next line across the screen
+    # and a frame cannot scroll the terminal. Absolute positioning also
+    # survives stray lines above (prompts, echoes) that would stale a saved
+    # cursor.
     local start_row=$((LOGO_HEIGHT + 2))
     local log_lines=$((TERM_HEIGHT - start_row))
     ((log_lines < 2)) && log_lines=2
 
-    # Use full terminal width (bounded by LOG_LINE_WIDTH)
+    # Paint one column short of the terminal width so a full row cannot
+    # wrap onto the next line and scroll the screen every frame.
     local max_line_width=${LOG_LINE_WIDTH:-$TERM_WIDTH}
+    ((max_line_width > 1)) && max_line_width=$((max_line_width - 1))
 
     # Total scripts in the pipeline: one run_logged line per script in the
     # phase all.sh files — self-maintaining as scripts are added or removed
@@ -128,8 +134,13 @@ start_log_output() {
       fi
       status_tick=$((status_tick + 1))
 
-      # Build complete output buffer with escape sequences
+      # Build complete output buffer with escape sequences.
+      # Each row is addressed absolutely. A bare newline depends on the
+      # terminal turning LF into CRLF; without that return the next line
+      # starts in the previous column, wraps, and the 10 Hz repaint
+      # scrolls the logo off the screen.
       output=""
+      local row=$start_row
 
       # Row 0: the status bar (padding is embedded by build_install_status
       # so the line can never exceed the width), aligned under the logo
@@ -137,7 +148,8 @@ start_log_output() {
       if ((${#status_display} > max_line_width)); then
         status_display="${status_display:0:max_line_width-3}..."
       fi
-      output+="${ANSI_CLEAR_LINE}${ANSI_CYAN}${status_display}${ANSI_RESET}\n"
+      output+="\033[${row};1H${ANSI_CLEAR_LINE}${ANSI_CYAN}${status_display}${ANSI_RESET}"
+      row=$((row + 1))
 
       for ((i = 0; i < log_lines - 1; i++)); do
         line="${current_lines[i]:-}"
@@ -166,13 +178,14 @@ start_log_output() {
             ;;
           esac
 
-          output+="${ANSI_CLEAR_LINE}${color}${line}${ANSI_RESET}\n"
+          output+="\033[${row};1H${ANSI_CLEAR_LINE}${color}${line}${ANSI_RESET}"
         else
-          output+="${ANSI_CLEAR_LINE}\n"
+          output+="\033[${row};1H${ANSI_CLEAR_LINE}"
         fi
+        row=$((row + 1))
       done
 
-      printf "\033[${start_row};1H%b" "$output"
+      printf '%b' "$output"
 
       sleep 0.1
     done
