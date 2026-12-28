@@ -76,7 +76,7 @@ Change wallpaper via **Super + Ctrl + Space** (image carousel). The image snaps 
 
 ## Remove submenu
 
-Package and Drop package are always listed. Every other entry appears only when that thing is installed. Development and Editor open a second list of only the installed runtimes or editors.
+Package, Drop package, and Uninstall R2-D2 are always listed. Every other entry appears only when that thing is installed. Development and Editor open a second list of only the installed runtimes or editors.
 
 | Entry | What |
 | ----- | ---- |
@@ -90,6 +90,7 @@ Package and Drop package are always listed. Every other entry appears only when 
 | **Fingerprint** | Remove fingerprint setup |
 | **Fido2** | Remove Fido2 setup |
 | **Sudoless Docker** | Turn off sudoless Docker, when it is enabled |
+| **Uninstall R2-D2** | Remove the desktop and boot branding (`r2-d2-uninstall`). The next boot is a TTY. Session packages always go; extra packages stay unless you confirm their removal |
 
 ---
 

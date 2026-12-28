@@ -374,6 +374,7 @@ run_action() {
   remove.fingerprint) present_terminal "r2-d2-setup-fingerprint --remove" ;;
   remove.fido2) present_terminal "r2-d2-setup-fido2 --remove" ;;
   remove.docker) present_terminal r2-d2-remove-security-sudoless-docker ;;
+  remove.uninstall) present_terminal r2-d2-uninstall ;;
   remove.dev.node) present_terminal "r2-d2-remove-dev-env node" ;;
   remove.dev.go) present_terminal "r2-d2-remove-dev-env go" ;;
   remove.dev.python) present_terminal "r2-d2-remove-dev-env python" ;;

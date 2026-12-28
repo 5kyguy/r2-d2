@@ -1,0 +1,690 @@
+#!/bin/bash
+
+# Remove the R2-D2 desktop and boot branding, then reboot to a TTY.
+# Session packages always go. Extra packages stay unless the user asks to drop them.
+# Boot, disk, and network packages stay either way.
+
+set -euo pipefail
+
+DRY_RUN=0
+REMOVE_EXTRAS=0
+WORKDIR=""
+REPO_PATH=""
+
+usage() {
+  cat <<'EOF'
+Usage: r2-d2-uninstall [--dry-run]
+
+Remove the R2-D2 desktop, SDDM, Plymouth, and boot branding.
+The next boot is a TTY on the same Limine, LUKS, and Btrfs system.
+
+  --dry-run    print the actions and change nothing
+EOF
+}
+
+log() {
+  printf '%s\n' "$*"
+}
+
+run() {
+  if (( DRY_RUN )); then
+    printf 'dry-run:'
+    printf ' %q' "$@"
+    printf '\n'
+    return 0
+  fi
+  "$@"
+}
+
+sudo_run() {
+  if (( DRY_RUN )); then
+    printf 'dry-run: sudo'
+    printf ' %q' "$@"
+    printf '\n'
+    return 0
+  fi
+  sudo "$@"
+}
+
+quiet_sudo() {
+  if (( DRY_RUN )); then
+    sudo_run "$@"
+    return 0
+  fi
+  sudo "$@" >/dev/null 2>&1 || true
+}
+
+have_cmd() {
+  command -v "$1" &>/dev/null
+}
+
+pkg_installed() {
+  pacman -Q "$1" &>/dev/null
+}
+
+read_pkg_list() {
+  local file=$1
+  local line
+  [[ -f $file ]] || return 0
+  while IFS= read -r line || [[ -n $line ]]; do
+    [[ -z $line || $line == \#* ]] && continue
+    printf '%s\n' "$line"
+  done <"$file"
+}
+
+in_list() {
+  local needle=$1
+  local file=$2
+  grep -qxF "$needle" "$file"
+}
+
+confirm() {
+  local prompt=$1
+  if (( DRY_RUN )); then
+    log "dry-run: confirm: $prompt"
+    return 0
+  fi
+  if have_cmd gum; then
+    gum confirm "$prompt"
+    return
+  fi
+  local answer
+  read -r -p "$prompt [y/N] " answer
+  [[ $answer == "y" || $answer == "Y" ]]
+}
+
+confirm_uninstall() {
+  log "This removes the R2-D2 desktop, login screen, and boot splash."
+  log "The next boot is a TTY. Limine, LUKS, Btrfs, and NetworkManager stay."
+  log "Personal files in your home directory stay."
+  log
+  if (( DRY_RUN )); then
+    log "dry-run: would require typing UNINSTALL"
+    return 0
+  fi
+
+  local answer
+  read -r -p "Type UNINSTALL to continue: " answer
+  [[ $answer == "UNINSTALL" ]]
+}
+
+ask_extras() {
+  if (( DRY_RUN )); then
+    log "dry-run: extra packages stay unless you confirm removal in a real run"
+    return 0
+  fi
+  if confirm "Also remove extra packages such as Chromium, Docker, and CLI tools? Boot, kernel, and network packages stay."; then
+    REMOVE_EXTRAS=1
+  fi
+}
+
+stage_workdir() {
+  local src_root=$1
+  WORKDIR=$(mktemp -d /tmp/r2-d2-uninstall.XXXXXX)
+  cp "$src_root/bin/r2-d2-uninstall" "$WORKDIR/r2-d2-uninstall"
+  mkdir -p "$WORKDIR/install" "$WORKDIR/default/limine"
+  cp "$src_root/install/r2-d2-keep.packages" "$WORKDIR/install/"
+  cp "$src_root/install/r2-d2-session.packages" "$WORKDIR/install/"
+  cp "$src_root/install/r2-d2-session.aur.packages" "$WORKDIR/install/"
+  cp "$src_root/install/r2-d2-base.packages" "$WORKDIR/install/"
+  cp "$src_root/install/r2-d2-base.aur.packages" "$WORKDIR/install/"
+  cp "$src_root/default/limine/uninstall-default.conf" "$WORKDIR/default/limine/"
+  cp "$src_root/default/limine/uninstall-limine.conf" "$WORKDIR/default/limine/"
+}
+
+cleanup_workdir() {
+  if [[ -n $WORKDIR && -d $WORKDIR && $WORKDIR == /tmp/r2-d2-uninstall.* ]]; then
+    rm -rf "$WORKDIR"
+  fi
+}
+
+stop_user_units() {
+  local unit
+  for unit in \
+    r2-d2-watchcat.service \
+    r2-d2-screentime.service \
+    r2-d2-battery-monitor.timer \
+    r2-d2-battery-monitor.service \
+    r2-d2-crash-watch.service \
+    voxtype.service; do
+    if (( DRY_RUN )); then
+      log "dry-run: systemctl --user disable --now $unit"
+    else
+      systemctl --user disable --now "$unit" >/dev/null 2>&1 || true
+      systemctl --user stop "$unit" >/dev/null 2>&1 || true
+    fi
+  done
+}
+
+remove_hibernation() {
+  local conf="/etc/mkinitcpio.conf.d/r2-d2_resume.conf"
+  local swap_subvolume="/swap"
+  local swap_file="$swap_subvolume/swapfile"
+
+  if (( DRY_RUN )); then
+    log "dry-run: remove hibernation setup if it is present"
+    return 0
+  fi
+
+  if [[ ! -f $conf ]] || ! grep -q "^HOOKS+=(resume)$" "$conf"; then
+    log "Hibernation is not set up"
+    return 0
+  fi
+
+  log "Removing hibernation setup"
+  if grep -q "$swap_file" <<<"$(swapon --show)"; then
+    sudo_run swapoff "$swap_file"
+  fi
+  if [[ -f $swap_file ]]; then
+    sudo_run rm -f "$swap_file"
+  fi
+  if sudo btrfs subvolume show "$swap_subvolume" &>/dev/null; then
+    sudo_run btrfs subvolume delete "$swap_subvolume"
+  fi
+  if grep -Fq "$swap_file" /etc/fstab; then
+    sudo_run cp -a /etc/fstab "/etc/fstab.$(date +%Y%m%d%H%M%S).back"
+    sudo_run sed -i "\|$swap_file|d" /etc/fstab
+    sudo_run sed -i '/^# Btrfs swapfile for system hibernation$/d' /etc/fstab
+  fi
+  sudo_run rm -f /etc/systemd/logind.conf.d/lid.conf
+  sudo_run rm -f /etc/systemd/sleep.conf.d/hibernate.conf
+  sudo_run rm -f "$conf"
+  sudo_run rm -f /etc/limine-entry-tool.d/resume.conf
+}
+
+disable_session_services() {
+  log "Disabling SDDM, keyd, and makima"
+  quiet_sudo systemctl disable sddm.service
+  quiet_sudo systemctl disable keyd.service
+  quiet_sudo systemctl disable makima.service
+  quiet_sudo systemctl stop keyd.service
+  quiet_sudo systemctl stop makima.service
+}
+
+remove_session_system_files() {
+  log "Removing R2-D2 login, splash, input, and helper files"
+  sudo_run rm -rf /usr/share/sddm/themes/r2-d2
+  sudo_run rm -f /etc/sddm.conf.d/autologin.conf
+  sudo_run rm -rf /usr/share/plymouth/themes/r2-d2
+  sudo_run rm -f /etc/keyd/default.conf /etc/keyd/zbook-copilot /etc/keyd/zbook-copilot.conf
+  sudo_run rm -f /etc/pam.d/r2-d2-lock-password /etc/pam.d/r2-d2-lock-fingerprint
+  sudo_run rm -f /etc/sudoers.d/r2-d2-dns /etc/sudoers.d/r2-d2-tzupdate /etc/sudoers.d/r2-d2-watchcat
+  sudo_run rm -f /etc/sudoers.d/first-run /etc/sudoers.d/99-r2-d2-installer-reboot
+  sudo_run rm -f /usr/local/bin/r2-d2-setup-dns
+  sudo_run rm -f /etc/mkinitcpio.conf.d/r2-d2_hooks.conf /etc/mkinitcpio.conf.d/thunderbolt_module.conf
+  sudo_run rm -f /etc/limine-entry-tool.d/rootdelay.conf
+  sudo_run rm -f /usr/lib/systemd/zram-generator.conf.d/90-r2-d2.conf
+  sudo_run rm -f /etc/sysctl.d/99-r2-d2-sysctl.conf /etc/sysctl.d/90-r2-d2-file-watchers.conf
+  sudo_run rm -f /etc/tmpfiles.d/r2-d2-zswap.conf
+  sudo_run rm -f /usr/lib/systemd/user/app.slice.d/10-oomd.conf
+  sudo_run rm -f /etc/systemd/oomd.conf.d/10-r2-d2.conf
+  sudo_run rm -f /etc/systemd/system.conf.d/10-faster-shutdown.conf
+  sudo_run rm -f /etc/systemd/system/user@.service.d/faster-shutdown.conf
+  sudo_run rm -f /etc/udev/rules.d/99-power-profile.rules /etc/udev/rules.d/99-wifi-powersave.rules
+  sudo_run rm -f /etc/pacman.d/hooks/walker-restart.hook
+  sudo_run rm -f /usr/lib/systemd/system-sleep/unmount-fuse /usr/lib/systemd/system-sleep/keyboard-backlight
+  sudo_run rm -f /etc/systemd/system/makima.service.d/override.conf
+  sudo_run rm -f /etc/systemd/system/plocate-updatedb.service.d/ac-only.conf
+  sudo_run rm -f /etc/modprobe.d/disable-usb-autosuspend.conf
+  if [[ -f /etc/systemd/logind.conf ]]; then
+    sudo_run sed -i 's/^HandlePowerKey=ignore/#HandlePowerKey=poweroff/' /etc/systemd/logind.conf
+  fi
+}
+
+current_kernel_cmdline() {
+  local cmdline=""
+  if (( DRY_RUN )); then
+    cmdline=$(cat /proc/cmdline)
+  else
+    if sudo test -f /etc/default/limine; then
+      cmdline=$(sudo grep -E '^KERNEL_CMDLINE\[default\]=' /etc/default/limine 2>/dev/null | head -1 | sed 's/^KERNEL_CMDLINE\[default\]=//; s/^"//; s/"$//' || true)
+    fi
+    if [[ -z $cmdline ]] && sudo test -f /boot/limine.conf; then
+      cmdline=$(sudo grep "^[[:space:]]*cmdline:" /boot/limine.conf 2>/dev/null | head -1 | sed 's/^[[:space:]]*cmdline:[[:space:]]*//' || true)
+    fi
+    if [[ -z $cmdline ]]; then
+      cmdline=$(cat /proc/cmdline)
+    fi
+  fi
+  cmdline=${cmdline// quiet/}
+  cmdline=${cmdline// splash/}
+  cmdline=${cmdline//quiet /}
+  cmdline=${cmdline//splash /}
+  printf '%s\n' "$cmdline"
+}
+
+restore_limine() {
+  local cmdline escaped dropin
+  if ! have_cmd limine && ! pkg_installed limine; then
+    log "Limine is not installed; skipping bootloader restore"
+    return 0
+  fi
+
+  log "Restoring a generic Limine look"
+  cmdline=$(current_kernel_cmdline)
+  if [[ -z $cmdline ]]; then
+    echo "Could not determine the kernel cmdline" >&2
+    exit 1
+  fi
+
+  if (( DRY_RUN )); then
+    log "dry-run: write /etc/default/limine from uninstall-default.conf"
+    log "dry-run: write /boot/limine.conf from uninstall-limine.conf"
+  else
+    sudo cp "$WORKDIR/default/limine/uninstall-default.conf" /etc/default/limine
+    escaped=${cmdline//\\/\\\\}
+    escaped=${escaped//&/\\&}
+    escaped=${escaped//|/\\|}
+    sudo sed -i "s|@@CMDLINE@@|$escaped|g" /etc/default/limine
+    if [[ -d /etc/limine-entry-tool.d ]]; then
+      for dropin in /etc/limine-entry-tool.d/*.conf; do
+        [[ -f $dropin ]] || continue
+        sudo tee -a /etc/default/limine >/dev/null <"$dropin"
+      done
+    fi
+    if [[ ! -d /sys/firmware/efi ]]; then
+      sudo sed -i '/^ENABLE_UKI=/d; /^ENABLE_LIMINE_FALLBACK=/d' /etc/default/limine
+    fi
+    sudo cp "$WORKDIR/default/limine/uninstall-limine.conf" /boot/limine.conf
+  fi
+
+  if have_cmd limine-mkinitcpio; then
+    sudo_run limine-mkinitcpio
+  elif have_cmd mkinitcpio; then
+    sudo_run mkinitcpio -P
+  fi
+  if have_cmd limine-update; then
+    sudo_run limine-update
+  fi
+  if have_cmd limine-snapper-sync; then
+    sudo_run limine-snapper-sync || true
+  fi
+  if (( DRY_RUN )); then
+    log "dry-run: remove /boot/EFI/Linux/r2d2_linux.efi if it exists"
+  elif sudo test -f /boot/EFI/Linux/r2d2_linux.efi; then
+    sudo_run rm -f /boot/EFI/Linux/r2d2_linux.efi
+  fi
+}
+
+restore_pacman_files() {
+  log "Restoring pacman mirrorlist and config when a backup exists"
+  if (( DRY_RUN )); then
+    log "dry-run: restore mirrorlist from mirrorlist.pre-r2d2 or mirrorlist.bak when present"
+    log "dry-run: restore pacman.conf from pacman.conf.bak when present"
+    return 0
+  fi
+  if sudo test -f /etc/pacman.d/mirrorlist.pre-r2d2; then
+    sudo_run cp -a /etc/pacman.d/mirrorlist.pre-r2d2 /etc/pacman.d/mirrorlist
+  elif sudo test -f /etc/pacman.d/mirrorlist.bak; then
+    sudo_run cp -a /etc/pacman.d/mirrorlist.bak /etc/pacman.d/mirrorlist
+  fi
+  if sudo test -f /etc/pacman.conf.bak; then
+    sudo_run cp -a /etc/pacman.conf.bak /etc/pacman.conf
+  fi
+}
+
+restore_keyring() {
+  local keyring_dir="$HOME/.local/share/keyrings"
+  local default_file="$keyring_dir/default"
+  local backup=""
+  local default_keyring=""
+
+  [[ -d $keyring_dir ]] || return 0
+  if [[ -f $default_file ]]; then
+    default_keyring=$(tr -d '[:space:]' <"$default_file")
+  fi
+  [[ $default_keyring == "Default_keyring" ]] || return 0
+
+  local candidate
+  shopt -s nullglob
+  for candidate in "$keyring_dir"/Default_Keyring.keyring.bak.*; do
+    if [[ -z $backup || $candidate -nt $backup ]]; then
+      backup=$candidate
+    fi
+  done
+  shopt -u nullglob
+  if [[ -z $backup ]]; then
+    log "Leaving the passwordless Default_keyring in place; no earlier keyring backup was found"
+    return 0
+  fi
+
+  log "Restoring the earlier login keyring from $backup"
+  run mv "$backup" "$keyring_dir/Default_Keyring.keyring"
+  if (( ! DRY_RUN )); then
+    printf 'Default_Keyring\n' >"$default_file"
+  else
+    log "dry-run: point default keyring at Default_Keyring"
+  fi
+}
+
+write_stock_bashrc() {
+  log "Writing a stock bashrc"
+  if (( DRY_RUN )); then
+    return 0
+  fi
+  cat >"$HOME/.bashrc" <<'EOF'
+# If not running interactively, don't do anything
+[[ $- != *i* ]] && return
+
+PS1='\u@\h:\w\$ '
+EOF
+  if [[ -f $HOME/.bash_profile ]] && grep -q 'bashrc' "$HOME/.bash_profile"; then
+    printf '%s\n' '[[ -f ~/.bashrc ]] && . ~/.bashrc' >"$HOME/.bash_profile"
+  fi
+}
+
+remove_path() {
+  local path=$1
+  if [[ -e $path || -L $path ]]; then
+    run rm -rf "$path"
+  fi
+}
+
+remove_session_user_files() {
+  local desktop icon
+  log "Removing R2-D2 user config and desktop files"
+
+  remove_path "$HOME/.config/alacritty"
+  remove_path "$HOME/.config/bash"
+  remove_path "$HOME/.config/den-den-mushi"
+  remove_path "$HOME/.config/elephant"
+  remove_path "$HOME/.config/fontconfig"
+  remove_path "$HOME/.config/gtk-3.0"
+  remove_path "$HOME/.config/gtk-4.0"
+  remove_path "$HOME/.config/hypr"
+  remove_path "$HOME/.config/hyprland-preview-share-picker"
+  remove_path "$HOME/.config/makima"
+  remove_path "$HOME/.config/r2-d2"
+  remove_path "$HOME/.config/theme"
+  remove_path "$HOME/.config/uwsm"
+  remove_path "$HOME/.config/voxtype"
+  remove_path "$HOME/.config/walker"
+  remove_path "$HOME/.config/wiremix"
+  remove_path "$HOME/.config/wireplumber"
+  remove_path "$HOME/.config/xcompose"
+  remove_path "$HOME/.config/xdg-terminals.list"
+  remove_path "$HOME/.config/autostart/walker.desktop"
+  remove_path "$HOME/.config/systemd/user/app-walker@autostart.service.d"
+  remove_path "$HOME/.config/systemd/user/r2-d2-watchcat.service"
+  remove_path "$HOME/.config/systemd/user/r2-d2-screentime.service"
+  remove_path "$HOME/.config/systemd/user/r2-d2-battery-monitor.service"
+  remove_path "$HOME/.config/systemd/user/r2-d2-battery-monitor.timer"
+  remove_path "$HOME/.config/systemd/user/voxtype.service"
+  remove_path "$HOME/.XCompose"
+  remove_path "$HOME/.local/bin/robin"
+  remove_path "$HOME/.local/bin/den-den-mushi"
+  remove_path "$HOME/.local/share/voxtype"
+  remove_path "$HOME/.local/share/wireplumber/scripts/bluetooth-prefer-a2dp.lua"
+  remove_path "$HOME/.local/share/fonts/r2-d2.ttf"
+  remove_path "$HOME/.local/share/fonts/manrope-variable.ttf"
+  remove_path "$HOME/.local/share/fonts/manrope-OFL.txt"
+
+  for desktop in \
+    Alacritty.desktop \
+    den-den-mushi.desktop \
+    robin.desktop \
+    kvantummanager.desktop \
+    wiremix.desktop; do
+    remove_path "$HOME/.local/share/applications/$desktop"
+  done
+
+  for icon in den-den-mushi.png robin.png DiskUsage.png; do
+    remove_path "$HOME/.local/share/applications/icons/$icon"
+    remove_path "$HOME/.local/share/icons/hicolor/48x48/apps/$icon"
+  done
+
+  write_stock_bashrc
+  restore_keyring
+
+  if (( ! DRY_RUN )); then
+    systemctl --user daemon-reload >/dev/null 2>&1 || true
+    have_cmd fc-cache && fc-cache -f >/dev/null 2>&1 || true
+    have_cmd update-desktop-database && update-desktop-database "$HOME/.local/share/applications" >/dev/null 2>&1 || true
+  fi
+}
+
+remove_extras_user_files() {
+  log "Removing extra app config and optional R2-D2 installs"
+  local unit desktop
+  for unit in k2so.service k2so-dashboard.service r2-d2-crash-watch.service; do
+    if (( DRY_RUN )); then
+      log "dry-run: systemctl --user disable --now $unit"
+    else
+      systemctl --user disable --now "$unit" >/dev/null 2>&1 || true
+    fi
+  done
+  for desktop in \
+    brave-origin-nightly.desktop \
+    Nano.desktop \
+    bssh.desktop \
+    bvnc.desktop \
+    com.brave.Origin.nightly.desktop \
+    eog.desktop \
+    java-java17-openjdk.desktop \
+    jconsole-java17-openjdk.desktop \
+    jshell-java17-openjdk.desktop \
+    mpv.desktop \
+    org.gnome.Totem.desktop \
+    winetricks.desktop \
+    xdvi.desktop \
+    "Disk Usage.desktop" \
+    DiskUsage.desktop \
+    Ghostty.desktop \
+    lstopo.desktop \
+    avahi-discover.desktop \
+    btop.desktop \
+    cmake-gui.desktop \
+    cups.desktop \
+    qv4l2.desktop \
+    qvidcap.desktop \
+    uuctl.desktop \
+    xgps.desktop \
+    xgpsspeed.desktop; do
+    remove_path "$HOME/.local/share/applications/$desktop"
+  done
+  remove_path "$HOME/.config/btop"
+  remove_path "$HOME/.config/chromium"
+  remove_path "$HOME/.config/chromium-flags.conf"
+  remove_path "$HOME/.config/brave-flags.conf"
+  remove_path "$HOME/.config/Code"
+  remove_path "$HOME/.config/Cursor"
+  remove_path "$HOME/.config/fastfetch"
+  remove_path "$HOME/.config/k2so"
+  remove_path "$HOME/.config/lazygit"
+  remove_path "$HOME/.config/opencode"
+  remove_path "$HOME/.config/starship.toml"
+  remove_path "$HOME/.config/tmux"
+  remove_path "$HOME/.config/zathura"
+  remove_path "$HOME/.config/systemd/user/k2so.service"
+  remove_path "$HOME/.config/systemd/user/k2so-dashboard.service"
+  remove_path "$HOME/.local/bin/k2so"
+  remove_path "$HOME/.local/bin/opencode"
+  remove_path "$HOME/.local/bin/hermes"
+  remove_path "$HOME/.opencode"
+  remove_path "$HOME/.hermes"
+  remove_path "$HOME/Applications/brook"
+  remove_path "$HOME/Applications/Brook.AppImage"
+
+  if have_cmd r2-d2-webapp-remove-all; then
+    run r2-d2-webapp-remove-all
+  fi
+  if have_cmd r2-d2-remove-editor; then
+    run r2-d2-remove-editor cursor || true
+    run r2-d2-remove-editor vscode || true
+    run r2-d2-remove-editor t3code || true
+    run r2-d2-remove-editor opencode || true
+    run r2-d2-remove-editor hermes || true
+  fi
+  if pkg_installed steam; then
+    drop_packages steam
+  fi
+  if pkg_installed brave-origin-nightly-bin; then
+    drop_packages brave-origin-nightly-bin
+  fi
+  if pkg_installed dropbox; then
+    drop_packages dropbox dropbox-cli
+  fi
+  if have_cmd tailscale; then
+    quiet_sudo systemctl disable --now tailscaled.service
+    if pkg_installed tailscale; then
+      drop_packages tailscale
+    fi
+  fi
+  if pkg_installed docker || pkg_installed docker-compose; then
+    quiet_sudo systemctl disable --now docker.socket
+    quiet_sudo systemctl disable --now docker.service
+    sudo_run rm -f /etc/docker/daemon.json
+    sudo_run rm -f /etc/systemd/resolved.conf.d/20-docker-dns.conf
+    sudo_run rm -f /etc/systemd/system/docker.service.d/no-block-boot.conf
+  fi
+  if pkg_installed ufw; then
+    quiet_sudo systemctl disable --now ufw.service
+  fi
+}
+
+drop_packages() {
+  local pkg
+  local -a installed=()
+  for pkg in "$@"; do
+    [[ -z $pkg ]] && continue
+    if in_list "$pkg" "$WORKDIR/install/r2-d2-keep.packages"; then
+      continue
+    fi
+    if pkg_installed "$pkg"; then
+      installed+=("$pkg")
+    fi
+  done
+  ((${#installed[@]})) || return 0
+  log "Removing packages: ${installed[*]}"
+  if (( DRY_RUN )); then
+    return 0
+  fi
+  if ! sudo pacman -Rns --noconfirm "${installed[@]}"; then
+    log "Batch remove failed; dropping packages one at a time"
+    for pkg in "${installed[@]}"; do
+      if pkg_installed "$pkg"; then
+        sudo pacman -Rns --noconfirm "$pkg" || log "Could not remove $pkg"
+      fi
+    done
+  fi
+}
+
+collect_extras() {
+  local pkg
+  while IFS= read -r pkg; do
+    if in_list "$pkg" "$WORKDIR/install/r2-d2-keep.packages"; then
+      continue
+    fi
+    if in_list "$pkg" "$WORKDIR/install/r2-d2-session.packages"; then
+      continue
+    fi
+    if in_list "$pkg" "$WORKDIR/install/r2-d2-session.aur.packages"; then
+      continue
+    fi
+    printf '%s\n' "$pkg"
+  done < <(read_pkg_list "$WORKDIR/install/r2-d2-base.packages"; read_pkg_list "$WORKDIR/install/r2-d2-base.aur.packages")
+}
+
+remove_repo() {
+  log "Removing the R2-D2 checkout and state"
+  remove_path "$HOME/.local/share/r2-d2"
+  remove_path "$HOME/.local/state/r2-d2"
+}
+
+reboot_prompt() {
+  log
+  log "R2-D2 is removed. Reboot to reach the TTY login."
+  log "Existing Snapper snapshots can still boot the previous R2-D2 system from Limine."
+  if (( DRY_RUN )); then
+    log "dry-run: would offer reboot"
+    return 0
+  fi
+  if confirm "Reboot now?"; then
+    sudo_run systemctl reboot --no-wall
+  fi
+}
+
+parse_args() {
+  while (($#)); do
+    case "$1" in
+    --dry-run) DRY_RUN=1 ;;
+    -h | --help)
+      usage
+      exit 0
+      ;;
+    *)
+      echo "Unknown argument: $1" >&2
+      usage >&2
+      exit 1
+      ;;
+    esac
+    shift
+  done
+}
+
+main() {
+  parse_args "$@"
+
+  if (( EUID == 0 )); then
+    echo "Run r2-d2-uninstall as your user, not as root." >&2
+    exit 1
+  fi
+
+  if [[ ${R2D2_UNINSTALL_REEXEC:-} != "1" ]]; then
+    local script_path repo_path
+    script_path=$(readlink -f "$0")
+    repo_path=$(cd "$(dirname "$script_path")/.." && pwd)
+    if [[ ! -f $repo_path/install/r2-d2-keep.packages ]]; then
+      repo_path="${R2D2_PATH:-$HOME/.local/share/r2-d2}"
+    fi
+    if [[ ! -f $repo_path/install/r2-d2-keep.packages ]]; then
+      echo "Could not find the R2-D2 package lists." >&2
+      exit 1
+    fi
+    stage_workdir "$repo_path"
+    exec env R2D2_UNINSTALL_REEXEC=1 R2D2_UNINSTALL_DIR="$WORKDIR" R2D2_PATH="$repo_path" \
+      bash "$WORKDIR/r2-d2-uninstall" "$@"
+  fi
+
+  WORKDIR=${R2D2_UNINSTALL_DIR:-}
+  REPO_PATH=${R2D2_PATH:-$HOME/.local/share/r2-d2}
+  trap cleanup_workdir EXIT
+
+  if [[ -z $WORKDIR || ! -d $WORKDIR ]]; then
+    echo "Uninstall work directory is missing." >&2
+    exit 1
+  fi
+
+  export PATH="$REPO_PATH/bin:$PATH"
+
+  confirm_uninstall || exit 0
+  ask_extras
+
+  if (( ! DRY_RUN )); then
+    sudo -v
+  fi
+
+  stop_user_units
+  if (( REMOVE_EXTRAS )); then
+    remove_extras_user_files
+  fi
+  disable_session_services
+  remove_hibernation
+  remove_session_system_files
+  restore_limine
+  remove_session_user_files
+
+  mapfile -t session_pkgs < <(read_pkg_list "$WORKDIR/install/r2-d2-session.packages"; read_pkg_list "$WORKDIR/install/r2-d2-session.aur.packages")
+  drop_packages "${session_pkgs[@]}"
+
+  if (( REMOVE_EXTRAS )); then
+    mapfile -t extra_pkgs < <(collect_extras)
+    drop_packages "${extra_pkgs[@]}"
+  fi
+
+  restore_pacman_files
+  remove_repo
+  reboot_prompt
+}
+
+main "$@"

@@ -47,11 +47,13 @@ Running `boot.sh` clones this repository to `~/.local/share/r2-d2` (the latest p
 
 ## Uninstall and reset
 
-There is no automated uninstall script. To move off R2-D2 cleanly:
+Run `r2-d2-uninstall` from a terminal, or open **Remove → Uninstall R2-D2**. Type `UNINSTALL` to confirm. The command asks whether to also remove extra packages such as Chromium, Docker, and CLI tools.
 
-- **Roll back before install:** boot into a pre-install Snapper snapshot from Limine if one exists.
-- **Reset to R2-D2 defaults:** re-run the `boot.sh` curl command above.
-- **Remove manually:** delete `~/.local/share/r2-d2`, `~/.local/state/r2-d2`, and any `~/.config/` directories you do not want; remove `/etc/sudoers.d/r2-d2-*`, `/etc/sddm.conf.d/autologin.conf`, `/etc/keyd/default.conf`, and `/etc/keyd/zbook-copilot` if present; restore `/etc/pacman.conf.bak` and `/etc/pacman.d/mirrorlist.bak` or `/etc/pacman.d/mirrorlist.pre-r2d2` if present; disable any services you no longer need (`ufw`, `sddm`, `keyd`, `makima`, `voxtype`, etc.); then remove unwanted packages with `pacman -Rns`. For a completely clean slate, back up your personal files and reinstall vanilla Arch.
+Uninstall always removes the R2-D2 desktop, SDDM, Plymouth, keyd remaps, and R2-D2 boot branding. The next boot is a TTY login. Limine, LUKS, Btrfs, NetworkManager, Snapper, and personal files in your home directory stay. Kernel, firmware, and other boot packages stay even if you choose to remove extras.
+
+- **Preview:** `r2-d2-uninstall --dry-run` prints the actions and changes nothing.
+- **Return to R2-D2:** boot an existing Snapper snapshot from Limine, or re-run the `boot.sh` curl command above.
+- **Reset to R2-D2 defaults:** re-run `boot.sh`, or use **Update → Reinstall**.
 
 ## Documentation
 

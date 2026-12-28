@@ -179,3 +179,4 @@ Hyprland `input.lua` sets `kb_options = "caps:none"` so injected Caps Lock event
 - **Refresh one config file** — `r2-d2-refresh-config <path>`
 - **Install package** — `r2-d2-pkg-add <pkg>`, or use the menu (Install → Package / AUR / etc.)
 - **Remove package** — `r2-d2-pkg-remove`, or menu (Remove → …)
+- **Uninstall R2-D2** — `r2-d2-uninstall` (or **Remove → Uninstall R2-D2**). Removes the desktop, SDDM, Plymouth, and R2-D2 boot branding, then leaves a TTY login. Session packages always go. Extra packages such as Chromium and Docker stay unless you confirm their removal. Limine, LUKS, Btrfs, NetworkManager, and personal files stay. Preview with `r2-d2-uninstall --dry-run`.

@@ -184,6 +184,7 @@ var NODES = [
   item("remove.fingerprint", "remove", "Fingerprint", "󰈷", { run: "remove.fingerprint", when: "remove.fingerprint" }),
   item("remove.fido2", "remove", "Fido2", "", { run: "remove.fido2", when: "remove.fido2" }),
   item("remove.docker", "remove", "Sudoless Docker", "", { run: "remove.docker", when: "!dockerSudoless" }),
+  item("remove.uninstall", "remove", "Uninstall R2-D2", "󰭌", { run: "remove.uninstall", keywords: "uninstall revert remove desktop" }),
 
   item("remove.dev.node", "remove.dev", "Node.js", "", { run: "remove.dev.node", when: "remove.node" }),
   item("remove.dev.go", "remove.dev", "Go", "", { run: "remove.dev.go", when: "remove.go" }),

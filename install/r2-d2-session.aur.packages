@@ -1,0 +1,24 @@
+# AUR desktop and session packages uninstall always removes when they are installed.
+
+elephant
+elephant-bluetooth
+elephant-calc
+elephant-clipboard
+elephant-desktopapplications
+elephant-files
+elephant-menus
+elephant-providerlist
+elephant-runner
+elephant-symbols
+elephant-todo
+elephant-unicode
+elephant-websearch
+hyprland-preview-share-picker-git
+makima-bin
+matugen-bin
+python-terminaltexteffects
+tensaku-bin
+voxtype-bin
+walker
+xdg-terminal-exec
+yaru-icon-theme

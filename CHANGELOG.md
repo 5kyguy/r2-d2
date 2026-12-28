@@ -13,6 +13,10 @@ the history are Omarchy's, inherited from the fork.
 
 ## [Unreleased]
 
+### Added
+
+- **Uninstall**: `r2-d2-uninstall` and **Remove → Uninstall R2-D2** remove the desktop, SDDM, Plymouth, and R2-D2 boot branding, then leave a TTY login. Session packages always go. Extra packages stay unless you confirm their removal. Limine, LUKS, Btrfs, NetworkManager, and personal files stay.
+
 ### Fixed
 
 - **Den-den-mushi bar icon**: the near-black pixel icon was invisible on the
