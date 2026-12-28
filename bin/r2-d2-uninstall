@@ -14,6 +14,8 @@ SUDO_KEEPALIVE_PID=""
 UNINSTALL_LOG=""
 LOG_TAIL_PID=""
 LOG_REDIRECTED=0
+WAITER=0
+SUDO_TIMESTAMP_DROPIN=/etc/sudoers.d/r2-d2-uninstall-timestamp
 
 usage() {
   cat <<'EOF'
@@ -93,7 +95,7 @@ sudo_run() {
     printf '\n'
     return 0
   fi
-  sudo "$@"
+  sudo -n "$@"
 }
 
 quiet_sudo() {
@@ -101,7 +103,7 @@ quiet_sudo() {
     sudo_run "$@"
     return 0
   fi
-  sudo "$@" >/dev/null 2>&1 || true
+  sudo -n "$@" >/dev/null 2>&1 || true
 }
 
 have_cmd() {
@@ -202,16 +204,21 @@ on_uninstall_error() {
 
 cleanup() {
   stop_sudo_keepalive
-  if [[ -n $UNINSTALL_LOG ]]; then
-    printf '=== R2-D2 Uninstall Finished: %s ===\n' "$(date '+%Y-%m-%d %H:%M:%S')" >>"$UNINSTALL_LOG" 2>/dev/null || true
-    sleep 0.2
+  disable_global_sudo_timestamp
+  if (( ! WAITER )); then
+    if [[ -n $UNINSTALL_LOG ]]; then
+      printf '=== R2-D2 Uninstall Finished: %s ===\n' "$(date '+%Y-%m-%d %H:%M:%S')" >>"$UNINSTALL_LOG" 2>/dev/null || true
+      sleep 0.2
+    fi
+    cleanup_workdir
   fi
   stop_log_tail
-  cleanup_workdir
 }
 
 start_sudo_keepalive() {
-  sudo -v
+  if ! sudo -n true; then
+    sudo -v
+  fi
   (
     trap '' HUP PIPE
     while true; do
@@ -220,6 +227,67 @@ start_sudo_keepalive() {
     done
   ) &
   SUDO_KEEPALIVE_PID=$!
+}
+
+enable_global_sudo_timestamp() {
+  local tmp
+  tmp=$(mktemp)
+  printf 'Defaults timestamp_type=global\n' >"$tmp"
+  sudo visudo -cf "$tmp" >/dev/null
+  sudo install -m 440 "$tmp" "$SUDO_TIMESTAMP_DROPIN"
+  rm -f "$tmp"
+  # The cached ticket is per-terminal until this drop-in is active.
+  sudo -v
+}
+
+disable_global_sudo_timestamp() {
+  sudo -n rm -f "$SUDO_TIMESTAMP_DROPIN" >/dev/null 2>&1 || true
+}
+
+resume_uninstall_log() {
+  local log_file=/var/log/r2-d2-install.log
+  if [[ -w $log_file ]]; then
+    UNINSTALL_LOG=$log_file
+  fi
+}
+
+detach_from_terminal() {
+  local rc=0
+
+  log "Detaching uninstall from the desktop terminal"
+  enable_global_sudo_timestamp
+  WAITER=1
+
+  if [[ -n $UNINSTALL_LOG ]]; then
+    tail -n0 -f "$UNINSTALL_LOG" &
+    LOG_TAIL_PID=$!
+  fi
+
+  # The child has no controlling terminal, so pacman cannot be killed by hangup
+  # when Alacritty or Hyprland goes away during package removal.
+  set +e
+  if [[ -n $UNINSTALL_LOG ]]; then
+    setsid -w env \
+      R2D2_UNINSTALL_REEXEC=1 \
+      R2D2_UNINSTALL_CONTINUE=1 \
+      R2D2_UNINSTALL_DIR="$WORKDIR" \
+      R2D2_PATH="$REPO_PATH" \
+      R2D2_UNINSTALL_EXTRAS="$REMOVE_EXTRAS" \
+      bash "$0" </dev/null >>"$UNINSTALL_LOG" 2>&1
+  else
+    setsid -w env \
+      R2D2_UNINSTALL_REEXEC=1 \
+      R2D2_UNINSTALL_CONTINUE=1 \
+      R2D2_UNINSTALL_DIR="$WORKDIR" \
+      R2D2_PATH="$REPO_PATH" \
+      R2D2_UNINSTALL_EXTRAS="$REMOVE_EXTRAS" \
+      bash "$0" </dev/null
+  fi
+  rc=$?
+  set -e
+
+  stop_log_tail
+  exit "$rc"
 }
 
 stop_user_units() {
@@ -262,7 +330,7 @@ remove_hibernation() {
   if [[ -f $swap_file ]]; then
     sudo_run rm -f "$swap_file"
   fi
-  if sudo btrfs subvolume show "$swap_subvolume" &>/dev/null; then
+  if sudo -n btrfs subvolume show "$swap_subvolume" &>/dev/null; then
     sudo_run btrfs subvolume delete "$swap_subvolume"
   fi
   if grep -Fq "$swap_file" /etc/fstab; then
@@ -320,11 +388,11 @@ current_kernel_cmdline() {
   if (( DRY_RUN )); then
     cmdline=$(cat /proc/cmdline)
   else
-    if sudo test -f /etc/default/limine; then
-      cmdline=$(sudo grep -E '^KERNEL_CMDLINE\[default\]=' /etc/default/limine 2>/dev/null | head -1 | sed 's/^KERNEL_CMDLINE\[default\]=//; s/^"//; s/"$//' || true)
+    if sudo -n test -f /etc/default/limine; then
+      cmdline=$(sudo -n grep -E '^KERNEL_CMDLINE\[default\]=' /etc/default/limine 2>/dev/null | head -1 | sed 's/^KERNEL_CMDLINE\[default\]=//; s/^"//; s/"$//' || true)
     fi
-    if [[ -z $cmdline ]] && sudo test -f /boot/limine.conf; then
-      cmdline=$(sudo grep "^[[:space:]]*cmdline:" /boot/limine.conf 2>/dev/null | head -1 | sed 's/^[[:space:]]*cmdline:[[:space:]]*//' || true)
+    if [[ -z $cmdline ]] && sudo -n test -f /boot/limine.conf; then
+      cmdline=$(sudo -n grep "^[[:space:]]*cmdline:" /boot/limine.conf 2>/dev/null | head -1 | sed 's/^[[:space:]]*cmdline:[[:space:]]*//' || true)
     fi
     if [[ -z $cmdline ]]; then
       cmdline=$(cat /proc/cmdline)
@@ -355,21 +423,21 @@ restore_limine() {
     log "dry-run: write /etc/default/limine from uninstall-default.conf"
     log "dry-run: write /boot/limine.conf from uninstall-limine.conf"
   else
-    sudo cp "$WORKDIR/default/limine/uninstall-default.conf" /etc/default/limine
+    sudo -n cp "$WORKDIR/default/limine/uninstall-default.conf" /etc/default/limine
     escaped=${cmdline//\\/\\\\}
     escaped=${escaped//&/\\&}
     escaped=${escaped//|/\\|}
-    sudo sed -i "s|@@CMDLINE@@|$escaped|g" /etc/default/limine
+    sudo -n sed -i "s|@@CMDLINE@@|$escaped|g" /etc/default/limine
     if [[ -d /etc/limine-entry-tool.d ]]; then
       for dropin in /etc/limine-entry-tool.d/*.conf; do
         [[ -f $dropin ]] || continue
-        sudo tee -a /etc/default/limine >/dev/null <"$dropin"
+        sudo -n tee -a /etc/default/limine >/dev/null <"$dropin"
       done
     fi
     if [[ ! -d /sys/firmware/efi ]]; then
-      sudo sed -i '/^ENABLE_UKI=/d; /^ENABLE_LIMINE_FALLBACK=/d' /etc/default/limine
+      sudo -n sed -i '/^ENABLE_UKI=/d; /^ENABLE_LIMINE_FALLBACK=/d' /etc/default/limine
     fi
-    sudo cp "$WORKDIR/default/limine/uninstall-limine.conf" /boot/limine.conf
+    sudo -n cp "$WORKDIR/default/limine/uninstall-limine.conf" /boot/limine.conf
   fi
 
   if have_cmd limine-mkinitcpio; then
@@ -385,7 +453,7 @@ restore_limine() {
   fi
   if (( DRY_RUN )); then
     log "dry-run: remove /boot/EFI/Linux/r2d2_linux.efi if it exists"
-  elif sudo test -f /boot/EFI/Linux/r2d2_linux.efi; then
+  elif sudo -n test -f /boot/EFI/Linux/r2d2_linux.efi; then
     sudo_run rm -f /boot/EFI/Linux/r2d2_linux.efi
   fi
 }
@@ -397,12 +465,12 @@ restore_pacman_files() {
     log "dry-run: restore pacman.conf from pacman.conf.bak when present"
     return 0
   fi
-  if sudo test -f /etc/pacman.d/mirrorlist.pre-r2d2; then
+  if sudo -n test -f /etc/pacman.d/mirrorlist.pre-r2d2; then
     sudo_run cp -a /etc/pacman.d/mirrorlist.pre-r2d2 /etc/pacman.d/mirrorlist
-  elif sudo test -f /etc/pacman.d/mirrorlist.bak; then
+  elif sudo -n test -f /etc/pacman.d/mirrorlist.bak; then
     sudo_run cp -a /etc/pacman.d/mirrorlist.bak /etc/pacman.d/mirrorlist
   fi
-  if sudo test -f /etc/pacman.conf.bak; then
+  if sudo -n test -f /etc/pacman.conf.bak; then
     sudo_run cp -a /etc/pacman.conf.bak /etc/pacman.conf
   fi
 }
@@ -643,11 +711,11 @@ drop_packages() {
   if (( DRY_RUN )); then
     return 0
   fi
-  if ! sudo pacman -Rns --noconfirm "${installed[@]}"; then
+  if ! sudo -n pacman -Rns --noconfirm "${installed[@]}"; then
     log "Batch remove failed; dropping packages one at a time"
     for pkg in "${installed[@]}"; do
       if pkg_installed "$pkg"; then
-        sudo pacman -Rns --noconfirm "$pkg" || log "Could not remove $pkg"
+        sudo -n pacman -Rns --noconfirm "$pkg" || log "Could not remove $pkg"
       fi
     done
   fi
@@ -694,7 +762,7 @@ reboot_now() {
 
   sleep 2
 
-  if have_cmd systemd-run && sudo -n systemd-run --quiet --collect /usr/bin/systemctl reboot --no-wall --ignore-inhibitors; then
+  if have_cmd systemd-run && sudo -n systemd-run --quiet --collect /bin/bash -c "rm -f '$SUDO_TIMESTAMP_DROPIN'; exec /usr/bin/systemctl reboot --no-wall --ignore-inhibitors"; then
     log "systemd accepted the reboot job"
   else
     log "systemd-run reboot failed; trying systemctl reboot"
@@ -768,15 +836,30 @@ main() {
 
   export PATH="$REPO_PATH/bin:$PATH"
 
-  start_uninstall_log
-  confirm_uninstall || exit 0
-  ask_extras
+  if [[ ${R2D2_UNINSTALL_CONTINUE:-} != "1" ]]; then
+    start_uninstall_log
+    confirm_uninstall || exit 0
+    ask_extras
 
-  if (( ! DRY_RUN )); then
+    if (( ! DRY_RUN )); then
+      start_sudo_keepalive
+      stop_sudo_keepalive
+      detach_from_terminal
+    fi
+  else
+    REMOVE_EXTRAS=${R2D2_UNINSTALL_EXTRAS:-0}
+    resume_uninstall_log
+    if [[ -n $UNINSTALL_LOG ]]; then
+      exec >>"$UNINSTALL_LOG" 2>&1
+      LOG_REDIRECTED=1
+    fi
+    log "Uninstall continued in a detached session"
     start_sudo_keepalive
   fi
 
-  follow_log_on_tty
+  if (( DRY_RUN )); then
+    follow_log_on_tty
+  fi
   log "Starting uninstall teardown"
 
   stop_user_units
