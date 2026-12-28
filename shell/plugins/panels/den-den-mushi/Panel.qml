@@ -234,15 +234,15 @@ Panel {
     bar: root.bar
     accessibleName: "Notifications"
     tooltipText: "Notifications"
-    // The pixel icon dims while notifications are silenced.
+    // The button sizes this Item to the icon canvas; the plate runs 2px past
+    // it on each side so the mark keeps the full canvas.
     iconComponent: Component {
-      Image {
-        anchors.fill: parent
-        source: Qt.resolvedUrl("den-den-mushi.png")
-        fillMode: Image.PreserveAspectFit
-        smooth: false
-        mipmap: false
-        opacity: root.dnd ? 0.4 : 1
+      Item {
+        PixelMark {
+          anchors.centerIn: parent
+          width: Style.bar.iconCanvas + 4
+          height: width
+        }
       }
     }
     onPressed: root.toggle()
@@ -285,14 +285,9 @@ Panel {
           : root.unavailable ? "daemon not running"
           : Model.heroMeta(root.report, root.dnd)
         iconComponent: Component {
-          Image {
+          PixelMark {
             width: Style.font.display
-            height: Style.font.display
-            source: Qt.resolvedUrl("den-den-mushi.png")
-            fillMode: Image.PreserveAspectFit
-            smooth: false
-            mipmap: false
-            opacity: root.dnd ? 0.4 : 1
+            height: width
           }
         }
         trailingControl: Component {
@@ -403,6 +398,24 @@ Panel {
           label: "Margin"
         }
       }
+    }
+  }
+
+  // The pixel icon is near-black on transparency, so it sits on a faint white
+  // plate to read on the dark bar. It dims while notifications are silenced.
+  component PixelMark: Rectangle {
+    radius: 3
+    color: Qt.rgba(1, 1, 1, 0.72)
+    opacity: root.dnd ? 0.4 : 1
+
+    Image {
+      anchors.centerIn: parent
+      width: Style.bar.iconCanvas
+      height: Style.bar.iconCanvas
+      source: Qt.resolvedUrl("den-den-mushi.png")
+      fillMode: Image.PreserveAspectFit
+      smooth: false
+      mipmap: false
     }
   }
 

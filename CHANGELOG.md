@@ -11,6 +11,15 @@ see the [Releases page](https://github.com/5kyguy/r2-d2/releases).
 Versioning starts at 0.1.0 under R2-D2's own identity. The `v2`/`v3` tags in
 the history are Omarchy's, inherited from the fork.
 
+## [Unreleased]
+
+### Fixed
+
+- **Den-den-mushi bar icon**: the near-black pixel icon was invisible on the
+  dark bar. It now sits on a faint white plate in the bar and the panel header.
+- **Den-den-mushi and Robin menu icons**: both sit on a white rounded tile so
+  they read on the dark menu.
+
 ## [0.2.2] - 2026-12-27
 
 ### Added
