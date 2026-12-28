@@ -24,6 +24,7 @@ the history are Omarchy's, inherited from the fork.
 - **Uninstall reboot after package removal**: uninstall now runs the rest of teardown as a system service. Leaving the graphical session no longer kills the script after pacman finishes, so the reboot commands still run.
 - **Uninstall log**: uninstall appends its output to `/var/log/r2-d2-install.log`.
 - **Install monitor**: each status and log row is drawn at a fixed column. A newline no longer depends on the terminal returning the cursor, so the live install screen stays aligned and the logo stays put.
+- **Install log reset**: install removes `/var/log/r2-d2-install.log` before it starts. A leftover log is no longer painted onto the live monitor, so old rolling text cannot push the logo off the screen.
 - **Install progress bar**: the status line is centered under the logo instead of stretching from the logo's left edge to the right side of the screen.
 - **Install false failure**: limine-snapper no longer logs a red `command failed` when there is no leftover `Arch Linux Limine` EFI entry to remove.
 - **Den-den-mushi bar icon**: the near-black pixel icon was invisible on the

@@ -200,6 +200,10 @@ stop_log_output() {
 }
 
 start_install_log() {
+  # A leftover log is tailed onto the live monitor. Old pacman progress and
+  # escape sequences then paint over the logo and walk the text across the
+  # screen. Start each install from an empty file.
+  sudo rm -f "$R2D2_INSTALL_LOG_FILE"
   sudo touch "$R2D2_INSTALL_LOG_FILE"
   sudo chmod 666 "$R2D2_INSTALL_LOG_FILE"
 
