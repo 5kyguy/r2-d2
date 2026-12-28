@@ -16,6 +16,8 @@ LOG_TAIL_PID=""
 LOG_REDIRECTED=0
 WAITER=0
 SUDO_TIMESTAMP_DROPIN=/etc/sudoers.d/r2-d2-uninstall-timestamp
+UNINSTALL_UNIT=r2-d2-uninstall
+FAILSAFE_UNIT=r2-d2-uninstall-failsafe-reboot
 
 usage() {
   cat <<'EOF'
@@ -36,12 +38,11 @@ append_uninstall_log() {
 }
 
 log() {
-  if (( LOG_REDIRECTED )); then
-    printf '[%s] %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$*" || true
-    return 0
-  fi
+  # Append each line directly so a later kill cannot lose buffered stdout.
   append_uninstall_log "$*"
-  printf '%s\n' "$*" || true
+  if (( ! LOG_REDIRECTED )); then
+    printf '%s\n' "$*" || true
+  fi
 }
 
 start_uninstall_log() {
@@ -251,10 +252,26 @@ resume_uninstall_log() {
   fi
 }
 
+start_failsafe_reboot() {
+  if sudo -n systemd-run --quiet --collect --on-active=20min \
+      --unit="$FAILSAFE_UNIT" \
+      /usr/bin/systemctl reboot --no-wall --ignore-inhibitors; then
+    log "Failsafe reboot scheduled"
+  else
+    log "Could not schedule the failsafe reboot"
+  fi
+}
+
+stop_failsafe_reboot() {
+  sudo -n systemctl stop "${FAILSAFE_UNIT}.timer" >/dev/null 2>&1 || true
+  sudo -n systemctl stop "${FAILSAFE_UNIT}.service" >/dev/null 2>&1 || true
+}
+
 detach_from_terminal() {
   local rc=0
+  local log_file=${UNINSTALL_LOG:-/var/log/r2-d2-install.log}
 
-  log "Detaching uninstall from the desktop terminal"
+  log "Moving uninstall into a system service so the desktop session cannot kill it"
   enable_global_sudo_timestamp
   WAITER=1
 
@@ -263,27 +280,54 @@ detach_from_terminal() {
     LOG_TAIL_PID=$!
   fi
 
-  # The child has no controlling terminal, so pacman cannot be killed by hangup
-  # when Alacritty or Hyprland goes away during package removal.
+  sudo -n systemctl reset-failed "${UNINSTALL_UNIT}.service" >/dev/null 2>&1 || true
+
+  # setsid only drops the terminal. The process stays in the graphical session
+  # cgroup, and systemd kills that cgroup when Hyprland goes away.
   set +e
-  if [[ -n $UNINSTALL_LOG ]]; then
-    setsid -w env \
-      R2D2_UNINSTALL_REEXEC=1 \
-      R2D2_UNINSTALL_CONTINUE=1 \
-      R2D2_UNINSTALL_DIR="$WORKDIR" \
-      R2D2_PATH="$REPO_PATH" \
-      R2D2_UNINSTALL_EXTRAS="$REMOVE_EXTRAS" \
-      bash "$0" </dev/null >>"$UNINSTALL_LOG" 2>&1
+  if sudo -n systemd-run --quiet --unit="$UNINSTALL_UNIT" \
+      --uid="$USER" --gid="$(id -g)" \
+      --setenv=HOME="$HOME" \
+      --setenv=USER="$USER" \
+      --setenv=LOGNAME="$USER" \
+      --setenv=PATH="/usr/local/sbin:/usr/local/bin:/usr/bin" \
+      --setenv=XDG_RUNTIME_DIR="/run/user/$(id -u)" \
+      --setenv=R2D2_UNINSTALL_REEXEC=1 \
+      --setenv=R2D2_UNINSTALL_CONTINUE=1 \
+      --setenv=R2D2_UNINSTALL_DIR="$WORKDIR" \
+      --setenv=R2D2_PATH="$REPO_PATH" \
+      --setenv=R2D2_UNINSTALL_EXTRAS="$REMOVE_EXTRAS" \
+      --working-directory=/tmp \
+      --property=StandardOutput=append:"$log_file" \
+      --property=StandardError=append:"$log_file" \
+      /bin/bash "$0"; then
+    while systemctl is-active --quiet "${UNINSTALL_UNIT}.service"; do
+      sleep 0.5
+    done
+    rc=$(systemctl show -p ExecMainStatus --value "${UNINSTALL_UNIT}.service" 2>/dev/null || echo 1)
+    [[ $rc =~ ^[0-9]+$ ]] || rc=1
+    sudo -n systemctl reset-failed "${UNINSTALL_UNIT}.service" >/dev/null 2>&1 || true
   else
-    setsid -w env \
-      R2D2_UNINSTALL_REEXEC=1 \
-      R2D2_UNINSTALL_CONTINUE=1 \
-      R2D2_UNINSTALL_DIR="$WORKDIR" \
-      R2D2_PATH="$REPO_PATH" \
-      R2D2_UNINSTALL_EXTRAS="$REMOVE_EXTRAS" \
-      bash "$0" </dev/null
+    log "systemd-run failed; falling back to a detached session"
+    if [[ -n $UNINSTALL_LOG ]]; then
+      setsid -w env \
+        R2D2_UNINSTALL_REEXEC=1 \
+        R2D2_UNINSTALL_CONTINUE=1 \
+        R2D2_UNINSTALL_DIR="$WORKDIR" \
+        R2D2_PATH="$REPO_PATH" \
+        R2D2_UNINSTALL_EXTRAS="$REMOVE_EXTRAS" \
+        bash "$0" </dev/null >>"$UNINSTALL_LOG" 2>&1
+    else
+      setsid -w env \
+        R2D2_UNINSTALL_REEXEC=1 \
+        R2D2_UNINSTALL_CONTINUE=1 \
+        R2D2_UNINSTALL_DIR="$WORKDIR" \
+        R2D2_PATH="$REPO_PATH" \
+        R2D2_UNINSTALL_EXTRAS="$REMOVE_EXTRAS" \
+        bash "$0" </dev/null
+    fi
+    rc=$?
   fi
-  rc=$?
   set -e
 
   stop_log_tail
@@ -719,6 +763,7 @@ drop_packages() {
       fi
     done
   fi
+  log "Package removal finished"
 }
 
 collect_extras() {
@@ -761,6 +806,7 @@ reboot_now() {
   fi
 
   sleep 2
+  stop_failsafe_reboot
 
   if have_cmd systemd-run && sudo -n systemd-run --quiet --collect /bin/bash -c "rm -f '$SUDO_TIMESTAMP_DROPIN'; exec /usr/bin/systemctl reboot --no-wall --ignore-inhibitors"; then
     log "systemd accepted the reboot job"
@@ -853,8 +899,9 @@ main() {
       exec >>"$UNINSTALL_LOG" 2>&1
       LOG_REDIRECTED=1
     fi
-    log "Uninstall continued in a detached session"
+    log "Uninstall continued outside the desktop session"
     start_sudo_keepalive
+    start_failsafe_reboot
   fi
 
   if (( DRY_RUN )); then
