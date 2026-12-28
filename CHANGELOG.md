@@ -15,10 +15,11 @@ the history are Omarchy's, inherited from the fork.
 
 ### Added
 
-- **Uninstall**: `r2-d2-uninstall` and **Remove → Uninstall R2-D2** remove the desktop, SDDM, Plymouth, and R2-D2 boot branding, then leave a TTY login. Session packages always go. Extra packages stay unless you confirm their removal. Limine, LUKS, Btrfs, NetworkManager, and personal files stay.
+- **Uninstall**: `r2-d2-uninstall` and **Remove → Uninstall R2-D2** remove the desktop, SDDM, Plymouth, and R2-D2 boot branding, then reboot to a TTY login. Session packages always go. Extra packages stay unless you confirm their removal. Limine, LUKS, Btrfs, NetworkManager, and personal files stay.
 
 ### Fixed
 
+- **Uninstall reboot**: `r2-d2-uninstall` reboots on its own when it finishes. After the desktop files are gone, Hyprland bindings no longer work, so a reboot prompt cannot be answered.
 - **Install monitor**: each status and log row is drawn at a fixed column. A newline no longer depends on the terminal returning the cursor, so the live install screen stays aligned and the logo stays put.
 - **Install progress bar**: the status line is centered under the logo instead of stretching from the logo's left edge to the right side of the screen.
 - **Install false failure**: limine-snapper no longer logs a red `command failed` when there is no leftover `Arch Linux Limine` EFI entry to remove.

@@ -10,6 +10,7 @@ DRY_RUN=0
 REMOVE_EXTRAS=0
 WORKDIR=""
 REPO_PATH=""
+SUDO_KEEPALIVE_PID=""
 
 usage() {
   cat <<'EOF'
@@ -136,6 +137,29 @@ cleanup_workdir() {
   if [[ -n $WORKDIR && -d $WORKDIR && $WORKDIR == /tmp/r2-d2-uninstall.* ]]; then
     rm -rf "$WORKDIR"
   fi
+}
+
+stop_sudo_keepalive() {
+  if [[ -n $SUDO_KEEPALIVE_PID ]]; then
+    kill "$SUDO_KEEPALIVE_PID" >/dev/null 2>&1 || true
+    SUDO_KEEPALIVE_PID=""
+  fi
+}
+
+cleanup() {
+  stop_sudo_keepalive
+  cleanup_workdir
+}
+
+start_sudo_keepalive() {
+  sudo -v
+  (
+    while true; do
+      sudo -n true || exit
+      sleep 50
+    done
+  ) &
+  SUDO_KEEPALIVE_PID=$!
 }
 
 stop_user_units() {
@@ -591,17 +615,18 @@ remove_repo() {
   remove_path "$HOME/.local/state/r2-d2"
 }
 
-reboot_prompt() {
+reboot_now() {
   log
-  log "R2-D2 is removed. Reboot to reach the TTY login."
+  log "R2-D2 is removed. Rebooting to the TTY login."
   log "Existing Snapper snapshots can still boot the previous R2-D2 system from Limine."
   if (( DRY_RUN )); then
-    log "dry-run: would offer reboot"
+    log "dry-run: would reboot"
     return 0
   fi
-  if confirm "Reboot now?"; then
-    sudo_run systemctl reboot --no-wall
-  fi
+  # Hyprland bindings are already gone, so do not wait for a desktop prompt.
+  sudo -v
+  sleep 3
+  sudo systemctl reboot --no-wall
 }
 
 parse_args() {
@@ -648,7 +673,7 @@ main() {
 
   WORKDIR=${R2D2_UNINSTALL_DIR:-}
   REPO_PATH=${R2D2_PATH:-$HOME/.local/share/r2-d2}
-  trap cleanup_workdir EXIT
+  trap cleanup EXIT
 
   if [[ -z $WORKDIR || ! -d $WORKDIR ]]; then
     echo "Uninstall work directory is missing." >&2
@@ -661,7 +686,7 @@ main() {
   ask_extras
 
   if (( ! DRY_RUN )); then
-    sudo -v
+    start_sudo_keepalive
   fi
 
   stop_user_units
@@ -684,7 +709,7 @@ main() {
 
   restore_pacman_files
   remove_repo
-  reboot_prompt
+  reboot_now
 }
 
 main "$@"

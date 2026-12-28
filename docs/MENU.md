@@ -90,7 +90,7 @@ Package, Drop package, and Uninstall R2-D2 are always listed. Every other entry 
 | **Fingerprint** | Remove fingerprint setup |
 | **Fido2** | Remove Fido2 setup |
 | **Sudoless Docker** | Turn off sudoless Docker, when it is enabled |
-| **Uninstall R2-D2** | Remove the desktop and boot branding (`r2-d2-uninstall`). The next boot is a TTY. Session packages always go; extra packages stay unless you confirm their removal |
+| **Uninstall R2-D2** | Remove the desktop and boot branding (`r2-d2-uninstall`), then reboot to a TTY. Session packages always go; extra packages stay unless you confirm their removal |
 
 ---
 

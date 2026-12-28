@@ -49,7 +49,7 @@ Running `boot.sh` clones this repository to `~/.local/share/r2-d2` (the latest p
 
 Run `r2-d2-uninstall` from a terminal, or open **Remove → Uninstall R2-D2**. Type `UNINSTALL` to confirm. The command asks whether to also remove extra packages such as Chromium, Docker, and CLI tools.
 
-Uninstall always removes the R2-D2 desktop, SDDM, Plymouth, keyd remaps, and R2-D2 boot branding. The next boot is a TTY login. Limine, LUKS, Btrfs, NetworkManager, Snapper, and personal files in your home directory stay. Kernel, firmware, and other boot packages stay even if you choose to remove extras.
+Uninstall always removes the R2-D2 desktop, SDDM, Plymouth, keyd remaps, and R2-D2 boot branding, then reboots on its own. The next boot is a TTY login. Limine, LUKS, Btrfs, NetworkManager, Snapper, and personal files in your home directory stay. Kernel, firmware, and other boot packages stay even if you choose to remove extras.
 
 - **Preview:** `r2-d2-uninstall --dry-run` prints the actions and changes nothing.
 - **Return to R2-D2:** boot an existing Snapper snapshot from Limine, or re-run the `boot.sh` curl command above.
