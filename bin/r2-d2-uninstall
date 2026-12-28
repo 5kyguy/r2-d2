@@ -11,6 +11,9 @@ REMOVE_EXTRAS=0
 WORKDIR=""
 REPO_PATH=""
 SUDO_KEEPALIVE_PID=""
+UNINSTALL_LOG=""
+LOG_TAIL_PID=""
+LOG_REDIRECTED=0
 
 usage() {
   cat <<'EOF'
@@ -20,11 +23,57 @@ Remove the R2-D2 desktop, SDDM, Plymouth, and boot branding.
 The next boot is a TTY on the same Limine, LUKS, and Btrfs system.
 
   --dry-run    print the actions and change nothing
+
+Output is appended to /var/log/r2-d2-install.log.
 EOF
 }
 
+append_uninstall_log() {
+  [[ -n $UNINSTALL_LOG ]] || return 0
+  printf '[%s] %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$*" >>"$UNINSTALL_LOG" 2>/dev/null || true
+}
+
 log() {
-  printf '%s\n' "$*"
+  if (( LOG_REDIRECTED )); then
+    printf '[%s] %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$*" || true
+    return 0
+  fi
+  append_uninstall_log "$*"
+  printf '%s\n' "$*" || true
+}
+
+start_uninstall_log() {
+  local log_file=/var/log/r2-d2-install.log
+
+  if [[ -w $log_file ]]; then
+    UNINSTALL_LOG=$log_file
+  elif (( ! DRY_RUN )); then
+    if sudo touch "$log_file" && sudo chmod 666 "$log_file"; then
+      UNINSTALL_LOG=$log_file
+    fi
+  fi
+
+  if [[ -n $UNINSTALL_LOG ]]; then
+    printf '\n=== R2-D2 Uninstall Started: %s ===\n' "$(date '+%Y-%m-%d %H:%M:%S')" >>"$UNINSTALL_LOG" 2>/dev/null || true
+    append_uninstall_log "dry-run=$DRY_RUN user=$USER"
+  fi
+}
+
+follow_log_on_tty() {
+  [[ -n $UNINSTALL_LOG ]] || return 0
+  # Keep writing to the log even if the floating terminal dies with Hyprland.
+  exec 3>&1 4>&2
+  exec >>"$UNINSTALL_LOG" 2>&1
+  LOG_REDIRECTED=1
+  tail -n0 -f "$UNINSTALL_LOG" >&3 2>&4 &
+  LOG_TAIL_PID=$!
+}
+
+stop_log_tail() {
+  if [[ -n $LOG_TAIL_PID ]]; then
+    kill "$LOG_TAIL_PID" >/dev/null 2>&1 || true
+    LOG_TAIL_PID=""
+  fi
 }
 
 run() {
@@ -146,14 +195,25 @@ stop_sudo_keepalive() {
   fi
 }
 
+on_uninstall_error() {
+  local err_rc=$?
+  log "ERROR: uninstall failed (exit $err_rc): $BASH_COMMAND"
+}
+
 cleanup() {
   stop_sudo_keepalive
+  if [[ -n $UNINSTALL_LOG ]]; then
+    printf '=== R2-D2 Uninstall Finished: %s ===\n' "$(date '+%Y-%m-%d %H:%M:%S')" >>"$UNINSTALL_LOG" 2>/dev/null || true
+    sleep 0.2
+  fi
+  stop_log_tail
   cleanup_workdir
 }
 
 start_sudo_keepalive() {
   sudo -v
   (
+    trap '' HUP PIPE
     while true; do
       sudo -n true || exit
       sleep 50
@@ -623,10 +683,34 @@ reboot_now() {
     log "dry-run: would reboot"
     return 0
   fi
+
   # Hyprland bindings are already gone, so do not wait for a desktop prompt.
-  sudo -v
-  sleep 3
-  sudo systemctl reboot --no-wall
+  # Hand the reboot to systemd so a dying terminal cannot cancel it.
+  if sudo -n true; then
+    log "sudo timestamp is valid"
+  else
+    log "sudo timestamp is gone"
+  fi
+
+  sleep 2
+
+  if have_cmd systemd-run && sudo -n systemd-run --quiet --collect /usr/bin/systemctl reboot --no-wall --ignore-inhibitors; then
+    log "systemd accepted the reboot job"
+  else
+    log "systemd-run reboot failed; trying systemctl reboot"
+    if sudo -n systemctl reboot --no-wall --ignore-inhibitors; then
+      log "systemctl reboot returned"
+    else
+      log "systemctl reboot failed"
+    fi
+  fi
+
+  # Stay alive until shutdown kills this process. If the session is wedged, force it.
+  sleep 20
+  log "Still running after reboot request; forcing reboot"
+  sudo -n systemctl reboot --force --force || sudo -n reboot -f || true
+  sleep 30
+  log "Reboot did not start"
 }
 
 parse_args() {
@@ -673,7 +757,9 @@ main() {
 
   WORKDIR=${R2D2_UNINSTALL_DIR:-}
   REPO_PATH=${R2D2_PATH:-$HOME/.local/share/r2-d2}
+  trap '' HUP PIPE
   trap cleanup EXIT
+  trap on_uninstall_error ERR
 
   if [[ -z $WORKDIR || ! -d $WORKDIR ]]; then
     echo "Uninstall work directory is missing." >&2
@@ -682,12 +768,16 @@ main() {
 
   export PATH="$REPO_PATH/bin:$PATH"
 
+  start_uninstall_log
   confirm_uninstall || exit 0
   ask_extras
 
   if (( ! DRY_RUN )); then
     start_sudo_keepalive
   fi
+
+  follow_log_on_tty
+  log "Starting uninstall teardown"
 
   stop_user_units
   if (( REMOVE_EXTRAS )); then

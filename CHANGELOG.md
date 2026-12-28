@@ -19,7 +19,8 @@ the history are Omarchy's, inherited from the fork.
 
 ### Fixed
 
-- **Uninstall reboot**: `r2-d2-uninstall` reboots on its own when it finishes. After the desktop files are gone, Hyprland bindings no longer work, so a reboot prompt cannot be answered.
+- **Uninstall reboot**: `r2-d2-uninstall` hands the reboot to systemd when teardown finishes, so a dying terminal cannot cancel it. After the desktop files are gone, Hyprland bindings no longer work, so a reboot prompt cannot be answered.
+- **Uninstall log**: uninstall appends its output to `/var/log/r2-d2-install.log`.
 - **Install monitor**: each status and log row is drawn at a fixed column. A newline no longer depends on the terminal returning the cursor, so the live install screen stays aligned and the logo stays put.
 - **Install progress bar**: the status line is centered under the logo instead of stretching from the logo's left edge to the right side of the screen.
 - **Install false failure**: limine-snapper no longer logs a red `command failed` when there is no leftover `Arch Linux Limine` EFI entry to remove.

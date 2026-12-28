@@ -52,6 +52,7 @@ Run `r2-d2-uninstall` from a terminal, or open **Remove → Uninstall R2-D2**. T
 Uninstall always removes the R2-D2 desktop, SDDM, Plymouth, keyd remaps, and R2-D2 boot branding, then reboots on its own. The next boot is a TTY login. Limine, LUKS, Btrfs, NetworkManager, Snapper, and personal files in your home directory stay. Kernel, firmware, and other boot packages stay even if you choose to remove extras.
 
 - **Preview:** `r2-d2-uninstall --dry-run` prints the actions and changes nothing.
+- **Log:** uninstall appends its output to `/var/log/r2-d2-install.log`.
 - **Return to R2-D2:** boot an existing Snapper snapshot from Limine, or re-run the `boot.sh` curl command above.
 - **Reset to R2-D2 defaults:** re-run `boot.sh`, or use **Update → Reinstall**.
 
