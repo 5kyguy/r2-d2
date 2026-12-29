@@ -208,7 +208,8 @@ start_sudo_keeper() {
 
   (
     while true; do
-      if ! sudo -n -v >>"${R2D2_INSTALL_LOG_FILE:-/dev/null}" 2>&1; then
+      # sudo -n -v asks for a password even when NOPASSWD is set.
+      if ! sudo -n true >/dev/null 2>&1; then
         echo "ERROR: sudo keeper could not refresh credentials" >>"${R2D2_INSTALL_LOG_FILE:-/dev/null}"
       fi
       sleep 60

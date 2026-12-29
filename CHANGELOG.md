@@ -38,6 +38,7 @@ the history are Omarchy's, inherited from the fork.
 - **Install makepkg sudo**: `makepkg` no longer runs `sudo -k` during install. That flag was discarding the saved password before `pacman -U`, so `yay-bin` built and then timed out waiting for a password the install screen never showed.
 - **Uninstall sudo ticket**: the password entered at the start of uninstall stays valid until reboot. Package removal and the final reboot no longer stop on `sudo: a password is required` after the default 5-minute ticket expires. If reboot still cannot start, the failsafe reboot stays scheduled.
 - **Sudo refresh**: install and uninstall refresh the ticket with `sudo true` instead of `sudo -v`. `sudo -v` asks for a password even when sudo is `NOPASSWD`, which stalled uninstall over SSH.
+- **Install sudo check**: each logged install step now checks the ticket with `sudo true`. The previous `sudo -n -v` check failed under `NOPASSWD` and stopped install on the first pacman step.
 - **Den-den-mushi bar icon**: the near-black pixel icon was invisible on the
   dark bar. It now sits on a faint white plate in the bar and the panel header.
 - **Den-den-mushi and Robin menu icons**: both sit on a white rounded tile so

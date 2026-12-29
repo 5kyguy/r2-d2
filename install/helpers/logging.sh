@@ -291,7 +291,8 @@ run_logged() {
     export R2D2_INSTALL=\"$R2D2_INSTALL\"
     export R2D2_INSTALL_LOG_FILE=\"$R2D2_INSTALL_LOG_FILE\"
     trap 'echo \"ERROR: command failed (exit \$?): \$BASH_COMMAND\" >&2' ERR
-    sudo -n -v || {
+    # sudo -n -v asks for a password even when NOPASSWD is set.
+    sudo -n true || {
       echo \"ERROR: sudo credentials expired — select 'Retry installation' to re-authenticate\"
       exit 1
     }
