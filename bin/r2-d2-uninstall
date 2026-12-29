@@ -223,7 +223,9 @@ start_sudo_keepalive() {
   (
     trap '' HUP PIPE
     while true; do
-      sudo -n true || exit
+      # A single failed refresh must not stop the keeper. The drop-in keeps
+      # the ticket valid until reboot even if one refresh misses.
+      sudo -n true || true
       sleep 50
     done
   ) &
@@ -233,7 +235,13 @@ start_sudo_keepalive() {
 enable_global_sudo_timestamp() {
   local tmp
   tmp=$(mktemp)
-  printf 'Defaults timestamp_type=global\n' >"$tmp"
+  # The detached service has no terminal, and teardown can outlast the default
+  # 5-minute ticket. timestamp_timeout=-1 keeps the password from the start
+  # valid until reboot. timestamp_type=global lets that ticket work without a tty.
+  cat >"$tmp" <<'EOF'
+Defaults timestamp_timeout=-1
+Defaults timestamp_type=global
+EOF
   sudo visudo -cf "$tmp" >/dev/null
   sudo install -m 440 "$tmp" "$SUDO_TIMESTAMP_DROPIN"
   rm -f "$tmp"
@@ -770,10 +778,18 @@ drop_packages() {
   if (( DRY_RUN )); then
     return 0
   fi
+  if ! sudo -n true; then
+    log "ERROR: sudo ticket is gone; cannot remove packages"
+    return 1
+  fi
   if ! sudo -n pacman -Rns --noconfirm "${installed[@]}"; then
     log "Batch remove failed; dropping packages one at a time"
     for pkg in "${installed[@]}"; do
       if pkg_installed "$pkg"; then
+        if ! sudo -n true; then
+          log "ERROR: sudo ticket is gone; cannot remove $pkg"
+          return 1
+        fi
         sudo -n pacman -Rns --noconfirm "$pkg" || log "Could not remove $pkg"
       fi
     done
@@ -821,17 +837,27 @@ reboot_now() {
   fi
 
   sleep 2
-  stop_failsafe_reboot
 
+  local reboot_accepted=0
   if have_cmd systemd-run && sudo -n systemd-run --quiet --collect /bin/bash -c "rm -f '$SUDO_TIMESTAMP_DROPIN'; exec /usr/bin/systemctl reboot --no-wall --ignore-inhibitors"; then
     log "systemd accepted the reboot job"
+    reboot_accepted=1
   else
     log "systemd-run reboot failed; trying systemctl reboot"
     if sudo -n systemctl reboot --no-wall --ignore-inhibitors; then
       log "systemctl reboot returned"
+      reboot_accepted=1
     else
       log "systemctl reboot failed"
     fi
+  fi
+
+  # Keep the failsafe reboot if this process cannot reboot. Stopping it first
+  # left the machine up after sudo lost the ticket.
+  if (( reboot_accepted )); then
+    stop_failsafe_reboot
+  else
+    log "Leaving the failsafe reboot in place"
   fi
 
   # Stay alive until shutdown kills this process. If the session is wedged, force it.
