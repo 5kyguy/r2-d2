@@ -31,6 +31,7 @@ the history are Omarchy's, inherited from the fork.
 - **Uninstall sudo PAM**: uninstall removes the fingerprint and FIDO2 lines that R2-D2 adds to sudo and polkit, so the TTY login can authenticate with the password again.
 - **Install AUR bootstrap**: install bootstraps **`yay-bin`** instead of compiling **`yay`** from source, so a fresh install does not need Go. **`xdg-terminal-exec`** installs from the official repos.
 - **Install sudo ticket**: the password entered at the start stays valid until the install finishes. A logged `makepkg` or `pacman` step no longer stops on an unseen sudo prompt that times out.
+- **Install makepkg sudo**: `makepkg` no longer runs `sudo -k` during install. That flag was discarding the saved password before `pacman -U`, so `yay-bin` built and then timed out waiting for a password the install screen never showed.
 - **Den-den-mushi bar icon**: the near-black pixel icon was invisible on the
   dark bar. It now sits on a faint white plate in the bar and the panel header.
 - **Den-den-mushi and Robin menu icons**: both sit on a white rounded tile so
