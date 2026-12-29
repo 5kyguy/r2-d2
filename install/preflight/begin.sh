@@ -5,7 +5,7 @@
 # The drop-in keeps that one ticket valid until reboot, and the keeper
 # refreshes it in case something clears the cache mid-install.
 restore_tty
-if ! sudo -v; then
+if ! sudo -n true && ! sudo -v; then
   R2D2_SUDO_AUTH_FAILED=1
   echo "sudo authentication failed."
   echo "If the password is correct, the account may be locked after repeated failures."

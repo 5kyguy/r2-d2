@@ -186,7 +186,8 @@ EOF
   rm -f "$tmp"
   # The password prompt created a per-terminal ticket. Refresh it now that
   # the drop-in makes the ticket global and valid until reboot.
-  sudo -v
+  # sudo -v asks for a password even when NOPASSWD is set, so refresh with a command.
+  sudo -n true || sudo -v
 }
 
 disable_install_sudo_timestamp() {

@@ -246,7 +246,8 @@ EOF
   sudo install -m 440 "$tmp" "$SUDO_TIMESTAMP_DROPIN"
   rm -f "$tmp"
   # The cached ticket is per-terminal until this drop-in is active.
-  sudo -v
+  # sudo -v asks for a password even when NOPASSWD is set, so refresh with a command.
+  sudo -n true || sudo -v
 }
 
 disable_global_sudo_timestamp() {
