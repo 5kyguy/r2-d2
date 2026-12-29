@@ -191,6 +191,7 @@ menu_state() {
       brook: $brook,
       textSize: $textSize,
       dictationModel: $dictationModel,
+      dictation: $dictation,
       lid: $lid,
       remove: {
         webapp: $webapp,
@@ -357,6 +358,7 @@ run_action() {
   install.steam) present_terminal r2-d2-install-steam ;;
   install.brave) present_terminal r2-d2-install-brave ;;
   install.default-webapps) present_terminal r2-d2-install-default-webapps ;;
+  install.dictation) present_terminal r2-d2-install-voxtype ;;
   install.dev.node) present_terminal "r2-d2-install-dev-env node" ;;
   install.dev.go) present_terminal "r2-d2-install-dev-env go" ;;
   install.dev.python) present_terminal "r2-d2-install-dev-env python" ;;

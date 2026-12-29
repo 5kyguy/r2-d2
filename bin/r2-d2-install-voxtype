@@ -1,0 +1,21 @@
+#!/bin/bash
+
+# Install Voxtype dictation. Usually called via Install > Dictation in the R2-D2 menu.
+
+set -e
+
+echo -e "Installing Voxtype...\n"
+
+skip_file="$HOME/.local/state/r2-d2/skipped-aur-packages"
+if [[ -f $skip_file ]]; then
+  grep -vxF voxtype-bin "$skip_file" >"$skip_file.tmp" || true
+  mv "$skip_file.tmp" "$skip_file"
+fi
+
+r2-d2-pkg-add wtype
+r2-d2-pkg-aur-add voxtype-bin
+
+# A previous remove leaves the provisioned marker, which would skip the model download.
+rm -f "$HOME/.local/state/r2-d2/voxtype-provisioned"
+
+r2-d2-voxtype-setup

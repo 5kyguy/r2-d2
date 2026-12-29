@@ -32,7 +32,7 @@ Apps → Trigger → Setup → Restart → Install → Update → Remove → Abo
 | **System sleep** | Suspend, hibernate, and on a laptop the lid-close policy |
 | **DNS** | DNS presets |
 | **Security** | Fingerprint, Fido2, Sudoless Docker |
-| **Dictation** | Config, model, status |
+| **Dictation** | Config, model, status. Shown only when Voxtype is installed |
 | **Fix webcam (AMD)** | Rebuild AMD ISP4 webcam drivers |
 | **Dependencies** | Report missing base and AUR packages (`r2-d2-cmd-doctor`). Does not install them |
 | **Reset sudo** | Recover from a sudo lockout |
@@ -69,6 +69,7 @@ Monitor layouts are manual. **Apply** is what login and a desktop reload restore
 | **Steam** | Install Steam (`r2-d2-install-steam`) |
 | **Brave Origin** | Install Brave Origin and make it the default browser (`r2-d2-install-brave`) |
 | **Default Web Apps** | Create the WhatsApp, YouTube, X, and Telegram shortcuts (`r2-d2-install-default-webapps`) |
+| **Dictation** | Install Voxtype, download the `small.en` model, and start the user service (`r2-d2-install-voxtype`). Shown only when Voxtype is not installed |
 
 Change wallpaper via **Super + Ctrl + Space** (image carousel). The image snaps to the nearest named accent, and that accent updates immediately.
 

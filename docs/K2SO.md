@@ -32,7 +32,7 @@ If you still have `~/.config/r2-d2/k2so.env` from an older install, `r2-d2-ensur
 | Input | Action |
 | ----- | ------ |
 | **Super + A** | Text prompt (Walker) → `k2so ask` |
-| **Super + Alt + A** | Voice via Voxtype → `k2so ask` |
+| **Super + Alt + A** | Voice via Voxtype → `k2so ask`. Install Voxtype first from **Install → Dictation** |
 | `k2so open` | Open dashboard in browser (persistent service at `127.0.0.1:7780`) |
 | `k2so open ?task=<id>` / `k2so open <id>` | Open dashboard focused on a task (Result panel) |
 | `k2so status` | List tasks in terminal |

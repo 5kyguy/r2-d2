@@ -17,6 +17,10 @@ the history are Omarchy's, inherited from the fork.
 
 - **Uninstall**: `r2-d2-uninstall` and **Remove → Uninstall R2-D2** remove the desktop, SDDM, Plymouth, and R2-D2 boot branding, then reboot to a TTY login. Session packages always go. Extra packages stay unless you confirm their removal. Limine, LUKS, Btrfs, NetworkManager, and personal files stay.
 
+### Changed
+
+- **Optional Voxtype**: a fresh install no longer downloads Voxtype or the Whisper model. Install it later from **Install → Dictation**. Machines that already have Voxtype keep it.
+
 ### Fixed
 
 - **Uninstall reboot**: `r2-d2-uninstall` hands the reboot to systemd when teardown finishes, so a dying terminal cannot cancel it. After the desktop files are gone, Hyprland bindings no longer work, so a reboot prompt cannot be answered.

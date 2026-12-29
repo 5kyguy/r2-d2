@@ -16,7 +16,7 @@ This document lists what is installed during the R2-D2 install and what can be i
 - **Pacman:** All packages from **`install/r2-d2-base.packages`** are installed (see categorized list below).
 - **AUR:** Packages from **`install/r2-d2-base.aur.packages`** are installed via yay. The helper is bootstrapped with prebuilt **`yay-bin`** (walker/elephant, limine helpers, localsend, and other AUR-only deps). **`xdg-terminal-exec`** is installed from the official repos.
 - **SSH:** `openssh` is installed so the SSH server is available, but `sshd` is **not** enabled by default. Enable it manually when needed (`sudo systemctl enable --now sshd`).
-- **Voxtype:** Installed by default (`voxtype-bin` plus `wtype`). Setup downloads the `small.en` model and enables the user service. Change the model from **Setup → Dictation → Model**.
+- **Voxtype:** Optional from **Install → Dictation** (`r2-d2-install-voxtype`). That installs `voxtype-bin`, downloads the `small.en` model, and enables the user service. Change the model from **Setup → Dictation → Model**. `wtype` stays in the base list because the emoji picker uses it.
 
 ### 1.3 Packaging – other steps
 
@@ -161,7 +161,7 @@ plocate, whois, unzip, exfatprogs, fuse2, wtype
 
 ### AUR base (`install/r2-d2-base.aur.packages`)
 
-walker, elephant, hyprland-preview-share-picker-git, limine-mkinitcpio-hook, limine-snapper-sync, localsend, matugen-bin, python-terminaltexteffects, tensaku-bin, tzupdate, ufw-docker, voxtype-bin, yaru-icon-theme, yay-bin
+walker, elephant, hyprland-preview-share-picker-git, limine-mkinitcpio-hook, limine-snapper-sync, localsend, matugen-bin, python-terminaltexteffects, tensaku-bin, tzupdate, ufw-docker, yaru-icon-theme, yay-bin
 
 elephant-desktopapplications, elephant-websearch, elephant-menus, elephant-symbols, elephant-clipboard, elephant-calc, elephant-providerlist, elephant-files, elephant-runner, elephant-bluetooth, elephant-todo, elephant-unicode
 
@@ -178,7 +178,7 @@ Everything below is **optional** from the menu (Install → …). No pacman pack
 | **Web App** | `r2-d2-webapp-install` — create a web app shortcut (any URL). |
 | **AppImage** | `r2-d2-appimage-install` — name and URL. Saves to `~/Applications` and uses the icon inside the AppImage. |
 | **Development** | Node.js, Go, Python, Rust. |
-| **Editor** | Grok Build, VS Code, T3 Code, OpenCode, Hermes. Grok Build is optional. Remove lists only editors that are installed. Removing Grok Build or Voxtype stays off on later updates until you install that one again. Installing K-2SO still installs OpenCode when it is missing. |
+| **Editor** | Grok Build, VS Code, T3 Code, OpenCode, Hermes. Grok Build is optional. Remove lists only editors that are installed. Removing Grok Build stays off on later updates until you install it again. Installing K-2SO still installs OpenCode when it is missing. |
 | **K-2SO (companion)** | Install K-2SO background agent, clone/build from GitHub, enable `k2so.service` (`r2-d2-install-k2so`). |
 | **Brook** | `r2-d2-install-brook` — offline music player from GitHub releases. The AppImage goes in `~/Applications`. **Super + M** starts it with no window, and quits it when it is already running. **Update → Brook** runs `brook --update`. |
 | **Dropbox** | `r2-d2-install-dropbox` |
@@ -186,6 +186,7 @@ Everything below is **optional** from the menu (Install → …). No pacman pack
 | **Steam** | `r2-d2-install-steam` |
 | **Brave Origin** | `r2-d2-install-brave` — installs `brave-origin-nightly-bin` and makes it the default browser. |
 | **Default Web Apps** | `r2-d2-install-default-webapps` — WhatsApp, YouTube, X, and Telegram shortcuts. |
+| **Dictation** | `r2-d2-install-voxtype` — Voxtype (`voxtype-bin`), the `small.en` model, and the user service. |
 
 Background/wallpaper and accent theme are set via the background selector (**Super + Ctrl + Space**), not via the Install menu.
 
@@ -194,12 +195,13 @@ Background/wallpaper and accent theme are set via the background selector (**Sup
 ## 4. Summary
 
 - **Base pacman packages:** 146 (from `install/r2-d2-base.packages`), including **`xdg-terminal-exec`** from extra.
-- **Base AUR packages:** 26 (from `install/r2-d2-base.aur.packages`) — walker/elephant stack, limine helpers, localsend, tensaku, voxtype, **`yay-bin`**, and related AUR-only deps.
+- **Base AUR packages:** 25 (from `install/r2-d2-base.aur.packages`) — walker/elephant stack, limine helpers, localsend, tensaku, **`yay-bin`**, and related AUR-only deps.
 - **Robin:** file manager and media viewer, installed from GitHub releases by `r2-d2-install-robin`.
 - **SSH:** `openssh` installed; `sshd` not enabled by default.
 - **Conditional:** amd-ucode / intel-ucode (CPU vendor); vulkan-radeon (AMD GPU); makima-bin (Copilot KEY_F23); limine-snapper-sync + limine-mkinitcpio-hook also applied from login when limine is present.
 - **Optional web apps:** WhatsApp, YouTube, X, Telegram (`r2-d2-install-default-webapps`).
 - **Optional editors:** Grok Build (AUR `cursor-bin`, the pre-rename package name), VS Code, T3 Code, OpenCode, Hermes.
-- **Menu-installable:** Package (any), AUR (any), Web App, AppImage, Development runtimes, Editor (Grok Build, VS Code, T3 Code, OpenCode, Hermes), K-2SO, Brook, Dropbox, Tailscale, Steam, Brave Origin, Default Web Apps.
+- **Optional dictation:** Voxtype (`r2-d2-install-voxtype`).
+- **Menu-installable:** Package (any), AUR (any), Web App, AppImage, Development runtimes, Editor (Grok Build, VS Code, T3 Code, OpenCode, Hermes), K-2SO, Brook, Dropbox, Tailscale, Steam, Brave Origin, Default Web Apps, Dictation.
 
 Use this list to adjust `install/r2-d2-base.packages` and menu entries when moving items between defaults and optionals.

@@ -112,7 +112,7 @@ If you want all default configs reset, use `r2-d2-reinstall-configs`. If you wan
 **Phase 3 — Config** (`install/config/all.sh`)
 
 - **config.sh** — Copy repo `config/*` user config to `~/.config/`, default bashrc to `~/.bashrc`
-- **voxtype.sh** — Download the `small.en` model and enable the user service
+- **voxtype.sh** — No-op on a fresh install. Voxtype is optional from Install → Dictation (`r2-d2-install-voxtype`). If Voxtype is already installed, download the `small.en` model and enable the user service
 - **default-config.sh** — Copy repo `default/config/*` support assets into their live `~/.config` locations
 - **theme.sh** — Wallpaper symlink, accent theme apply (`r2-d2-theme-apply`), sync themed config to `~/.config/` (`r2-d2-theme-sync-live`), Chromium policy dirs
 - **keyd.sh** — Deploy Caps Lock → Left Super via keyd (`default/keyd/default.conf` → `/etc/keyd/`); Caps Lock disabled. HP ZBook Copilot Shift+Meta remap is applied only when `r2-d2-hw-zbook` matches
