@@ -9,6 +9,9 @@ max_attempts=3
 missing_packages() {
   local pkg
   for pkg in "$@"; do
+    if [[ $pkg == yay-bin ]] && pacman -Q yay &>/dev/null; then
+      continue
+    fi
     pacman -Q "$pkg" &>/dev/null || echo "$pkg"
   done
 }
@@ -42,6 +45,6 @@ install_with_retries() {
 mapfile -t packages < <(grep -v '^#' "$R2D2_INSTALL/r2-d2-base.packages" | grep -v '^$')
 install_with_retries r2-d2-base.packages r2-d2-pkg-add "${packages[@]}" || exit 1
 
-# yay is bootstrapped by r2-d2-pkg-aur-add on each attempt (r2-d2-pkg-ensure-yay)
+# yay-bin is bootstrapped by r2-d2-pkg-aur-add on each attempt (r2-d2-pkg-ensure-yay)
 mapfile -t aur_packages < <(grep -v '^#' "$R2D2_INSTALL/r2-d2-base.aur.packages" | grep -v '^$')
 install_with_retries r2-d2-base.aur.packages r2-d2-pkg-aur-add "${aur_packages[@]}" || exit 1

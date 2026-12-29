@@ -29,6 +29,7 @@ the history are Omarchy's, inherited from the fork.
 - **Install false failure**: limine-snapper no longer logs a red `command failed` when there is no leftover `Arch Linux Limine` EFI entry to remove.
 - **Install sudo failure**: the error screen now shows the real exit code, Retry replaces the failed install instead of continuing it, and the terminal is restored before the next password prompt. A leftover install log is removed before sudo so an old failure cannot be shown as the current one.
 - **Uninstall sudo PAM**: uninstall removes the fingerprint and FIDO2 lines that R2-D2 adds to sudo and polkit, so the TTY login can authenticate with the password again.
+- **Install AUR bootstrap**: install bootstraps **`yay-bin`** instead of compiling **`yay`** from source, so a fresh install does not need Go. **`xdg-terminal-exec`** installs from the official repos.
 - **Den-den-mushi bar icon**: the near-black pixel icon was invisible on the
   dark bar. It now sits on a faint white plate in the bar and the panel header.
 - **Den-den-mushi and Robin menu icons**: both sit on a white rounded tile so

@@ -138,6 +138,7 @@ woff2-font-awesome
 wtype
 xdg-desktop-portal-gtk
 xdg-desktop-portal-hyprland
+xdg-terminal-exec
 xmlstarlet
 yarn
 zathura

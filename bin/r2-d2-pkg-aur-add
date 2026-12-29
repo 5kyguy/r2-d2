@@ -2,15 +2,28 @@
 
 # Add the named packages to the system from the AUR if they're missing. Returns false if it couldn't be done.
 
+r2d2_aur_pkg_present() {
+  local pkg=$1
+  if [[ $pkg == yay-bin ]] && pacman -Q yay &>/dev/null; then
+    return 0
+  fi
+  pacman -Q "$pkg" &>/dev/null
+}
+
 r2-d2-pkg-ensure-yay || exit 1
 
-if r2-d2-pkg-missing "$@"; then
-  yay -S --noconfirm --needed "$@" || exit 1
+to_install=()
+for pkg in "$@"; do
+  r2d2_aur_pkg_present "$pkg" || to_install+=("$pkg")
+done
+
+if ((${#to_install[@]} > 0)); then
+  yay -S --noconfirm --needed "${to_install[@]}" || exit 1
 fi
 
 for pkg in "$@"; do
   # Secondary check to handle states where pacman doesn't actually register an error
-  if ! pacman -Q "$pkg" &>/dev/null; then
+  if ! r2d2_aur_pkg_present "$pkg"; then
     echo -e "\033[31mError: Package '$pkg' did not install\033[0m" >&2
     exit 1
   fi

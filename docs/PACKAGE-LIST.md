@@ -14,7 +14,7 @@ This document lists what is installed during the R2-D2 install and what can be i
 ### 1.2 Packaging – base packages (`install/packaging/base.sh`)
 
 - **Pacman:** All packages from **`install/r2-d2-base.packages`** are installed (see categorized list below).
-- **AUR:** Packages from **`install/r2-d2-base.aur.packages`** are installed via yay (browsers, walker/elephant, limine helpers, localsend, xdg-terminal-exec, and other AUR-only deps).
+- **AUR:** Packages from **`install/r2-d2-base.aur.packages`** are installed via yay. The helper is bootstrapped with prebuilt **`yay-bin`** (walker/elephant, limine helpers, localsend, and other AUR-only deps). **`xdg-terminal-exec`** is installed from the official repos.
 - **SSH:** `openssh` is installed so the SSH server is available, but `sshd` is **not** enabled by default. Enable it manually when needed (`sudo systemctl enable --now sshd`).
 - **Voxtype:** Installed by default (`voxtype-bin` plus `wtype`). Setup downloads the `small.en` model and enables the user service. Change the model from **Setup → Dictation → Model**.
 
@@ -161,7 +161,7 @@ plocate, whois, unzip, exfatprogs, fuse2, wtype
 
 ### AUR base (`install/r2-d2-base.aur.packages`)
 
-walker, elephant, hyprland-preview-share-picker-git, limine-mkinitcpio-hook, limine-snapper-sync, localsend, matugen-bin, python-terminaltexteffects, tensaku-bin, tzupdate, ufw-docker, voxtype-bin, xdg-terminal-exec, yaru-icon-theme, yay
+walker, elephant, hyprland-preview-share-picker-git, limine-mkinitcpio-hook, limine-snapper-sync, localsend, matugen-bin, python-terminaltexteffects, tensaku-bin, tzupdate, ufw-docker, voxtype-bin, yaru-icon-theme, yay-bin
 
 elephant-desktopapplications, elephant-websearch, elephant-menus, elephant-symbols, elephant-clipboard, elephant-calc, elephant-providerlist, elephant-files, elephant-runner, elephant-bluetooth, elephant-todo, elephant-unicode
 
@@ -193,8 +193,8 @@ Background/wallpaper and accent theme are set via the background selector (**Sup
 
 ## 4. Summary
 
-- **Base pacman packages:** 145 (from `install/r2-d2-base.packages`).
-- **Base AUR packages:** 27 (from `install/r2-d2-base.aur.packages`) — walker/elephant stack, limine helpers, localsend, tensaku, voxtype, xdg-terminal-exec, yay, and related AUR-only deps.
+- **Base pacman packages:** 146 (from `install/r2-d2-base.packages`), including **`xdg-terminal-exec`** from extra.
+- **Base AUR packages:** 26 (from `install/r2-d2-base.aur.packages`) — walker/elephant stack, limine helpers, localsend, tensaku, voxtype, **`yay-bin`**, and related AUR-only deps.
 - **Robin:** file manager and media viewer, installed from GitHub releases by `r2-d2-install-robin`.
 - **SSH:** `openssh` installed; `sshd` not enabled by default.
 - **Conditional:** amd-ucode / intel-ucode (CPU vendor); vulkan-radeon (AMD GPU); makima-bin (Copilot KEY_F23); limine-snapper-sync + limine-mkinitcpio-hook also applied from login when limine is present.

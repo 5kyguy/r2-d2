@@ -1,6 +1,7 @@
 #!/bin/bash
 
-# Ensure yay exists before any AUR install (official repos or AUR bootstrap).
+# Ensure yay exists before any AUR install. Bootstrap the prebuilt yay-bin recipe
+# so install does not pull in Go and compile yay from source.
 
 if r2-d2-cmd-present yay; then
   exit 0
@@ -8,21 +9,28 @@ fi
 
 echo "Installing yay..."
 
-# yay is AUR-only; never pass it to pacman (r2-d2-pkg-add).
-echo "Bootstrapping yay from AUR source..."
+# yay-bin is AUR-only; never pass it to pacman (r2-d2-pkg-add).
+echo "Bootstrapping yay-bin from AUR..."
 
 r2-d2-pkg-add base-devel git
 
 tmp=$(mktemp -d)
-trap 'rm -rf "$tmp"' EXIT
+build_log=$(mktemp)
+trap 'rm -rf "$tmp" "$build_log"' EXIT
 
-if ! git clone https://aur.archlinux.org/yay.git "$tmp/yay"; then
-  echo "Failed to clone yay from AUR" >&2
+if ! git clone https://aur.archlinux.org/yay-bin.git "$tmp/yay-bin"; then
+  echo "ERROR: failed to clone yay-bin from AUR" >&2
   exit 1
 fi
 
-if ! (cd "$tmp/yay" && makepkg -si --noconfirm); then
-  echo "Failed to build yay from AUR" >&2
+if ! (cd "$tmp/yay-bin" && makepkg -si --noconfirm) >"$build_log" 2>&1; then
+  echo "ERROR: failed to build yay-bin from AUR" >&2
+  last_error=$(grep -E '(^==> ERROR:|^error: |Makepkg Missing dependencies:)' "$build_log" | tail -n 1)
+  if [[ -n $last_error ]]; then
+    echo "ERROR: $last_error" >&2
+  else
+    tail -n 15 "$build_log" >&2
+  fi
   exit 1
 fi
 
