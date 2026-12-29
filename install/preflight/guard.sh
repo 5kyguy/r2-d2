@@ -10,7 +10,10 @@ abort() {
   echo -e "\e[31mR2-D2 install requires: $1\e[0m" >"$tty"
   echo >"$tty"
   read -r -p "Proceed anyway on your own accord and without assistance? [y/N] " answer <"$tty"
-  [[ ${answer,,} == y ]] || exit 1
+  [[ ${answer,,} == y ]] || {
+    export R2D2_GUARD_DECLINED=1
+    exit 1
+  }
 }
 
 # True when / sits on a crypt (LUKS) device. Walks parents so LUKS, LVM-on-LUKS,

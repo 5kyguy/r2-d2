@@ -47,6 +47,8 @@ else
   echo_in_style "Finished installing"
 fi
 
+r2d2_telemetry_report_success
+
 # Exit gracefully if user chooses not to reboot
 if gum confirm --padding "0 0 0 $((PADDING_LEFT))" --show-help=false --default --affirmative "Reboot Now" --negative "" ""; then
   # Remove passwordless-reboot sudoers only when actually rebooting

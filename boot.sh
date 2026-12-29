@@ -15,6 +15,62 @@ ansi_art='     ▄▄▄▄▄▄▄▄    ▄▄▄▄▄▄▄▄        ▄�
 clear || true
 echo -e "\n$ansi_art\n"
 
+r2d2_boot_json_escape() {
+  local value=$1
+  value=${value//\\/\\\\}
+  value=${value//\"/\\\"}
+  value=${value//$'\n'/ }
+  printf '%s' "$value"
+}
+
+r2d2_boot_cpu_name() {
+  local name
+  name=$(grep -m1 '^model name' /proc/cpuinfo 2>/dev/null | sed 's/^model name[[:space:]]*:[[:space:]]*//' || true)
+  name=${name:-unknown}
+  if ((${#name} > 120)); then
+    name="${name:0:117}..."
+  fi
+  printf '%s' "$name"
+}
+
+r2d2_boot_telemetry_fail() {
+  local reason=$1
+  [[ ${R2D2_TELEMETRY:-1} == 0 ]] && return 0
+  if [[ -n ${HOME:-} ]]; then
+    reason=${reason//$HOME/\$HOME}
+  fi
+  if ((${#reason} > 200)); then
+    reason="${reason:0:197}..."
+  fi
+  command -v curl &>/dev/null || return 0
+  local cpu payload
+  cpu=$(r2d2_boot_cpu_name)
+  payload=$(printf '{"cpu_name":"%s","fail_reason":"%s"}' "$(r2d2_boot_json_escape "$cpu")" "$(r2d2_boot_json_escape "$reason")")
+  curl -fsS --max-time 5 -X POST \
+    -H 'Content-Type: application/json' \
+    -d "$payload" \
+    https://skyguy.dev/api/r2d2/fail >/dev/null 2>&1 || true
+}
+
+r2d2_boot_die() {
+  local reason=$1
+  echo "$reason" >&2
+  r2d2_boot_telemetry_fail "$reason"
+  trap - ERR
+  exit 1
+}
+
+r2d2_boot_on_err() {
+  local exit_code=$?
+  local cmd=$BASH_COMMAND
+  ((exit_code == 0)) && return 0
+  local reason="boot.sh: $cmd (exit $exit_code)"
+  r2d2_boot_telemetry_fail "$reason"
+  trap - ERR
+  exit "$exit_code"
+}
+trap r2d2_boot_on_err ERR
+
 # Seed a working mirrorlist up front; on failure refresh from Arch's mirror status API and retry.
 set_initial_mirror() {
   # Keep the mirrorlist the machine had before R2-D2 touched it, once.
@@ -42,10 +98,9 @@ max_attempts=2
 attempt=1
 while ! sudo pacman -Syu --noconfirm --needed git; do
   if ((attempt >= max_attempts)); then
-    echo "Failed to sync and install git after $max_attempts attempt(s)." >&2
-    exit 1
+    r2d2_boot_die "Failed to sync and install git after $max_attempts attempt(s)."
   fi
-  refresh_mirrorlist_fallback || exit 1
+  refresh_mirrorlist_fallback || r2d2_boot_die "Could not refresh mirrorlist."
   attempt=$((attempt + 1))
 done
 
@@ -96,5 +151,8 @@ fi
 mv "$clone_dir/r2-d2" "$dest"
 
 echo -e "\nInstallation starting..."
+# install.sh owns failure reporting from here. Leaving the boot ERR trap in
+# place would count the same failed install twice.
+trap - ERR
 # shellcheck source=install.sh
 source "$dest/install.sh"

@@ -126,6 +126,10 @@ catch_errors() {
   gum style "This command halted with exit code $exit_code:"
   show_failed_script_or_command
 
+  if ((exit_code == 130 || exit_code == 143)); then
+    r2d2_telemetry_report_fail "$exit_code"
+  fi
+
   if [[ ${R2D2_SUDO_AUTH_FAILED:-} == 1 || $failed_command == "sudo -v" ]] || grep -q 'sudo credentials expired' "$R2D2_INSTALL_LOG_FILE" 2>/dev/null; then
     echo
     sudo_lockout_hint
@@ -143,6 +147,7 @@ catch_errors() {
 
     case "$choice" in
     "Retry installation")
+      r2d2_telemetry_report_fail "$exit_code"
       # Replace this process. Returning used to resume the failed install
       # with errexit off, so every later script could fail and still continue.
       exec bash "$HOME/.local/share/r2-d2/install.sh"
@@ -157,6 +162,7 @@ catch_errors() {
       restore_tty
       ;;
     "Exit" | "")
+      r2d2_telemetry_report_fail "$exit_code"
       exit 1
       ;;
     esac
@@ -245,7 +251,9 @@ exit_handler() {
 }
 
 # Set up traps
-trap catch_errors ERR INT TERM
+trap catch_errors ERR
+trap 'catch_errors 130' INT
+trap 'catch_errors 143' TERM
 trap exit_handler EXIT
 
 # Save original outputs in case we trap

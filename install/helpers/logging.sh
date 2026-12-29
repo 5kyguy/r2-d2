@@ -249,6 +249,7 @@ stop_install_log() {
       R2D2_SECS=$((R2D2_DURATION % 60))
 
       echo "R2-D2:     ${R2D2_MINS}m ${R2D2_SECS}s" >>"$R2D2_INSTALL_LOG_FILE"
+      export R2D2_INSTALL_SECONDS=$R2D2_DURATION
 
       if [[ -n ${ARCH_DURATION:-} ]]; then
         TOTAL_DURATION=$((ARCH_DURATION + R2D2_DURATION))

@@ -11,6 +11,12 @@ see the [Releases page](https://github.com/5kyguy/r2-d2/releases).
 Versioning starts at 0.1.0 under R2-D2's own identity. The `v2`/`v3` tags in
 the history are Omarchy's, inherited from the fork.
 
+## [Unreleased]
+
+### Added
+
+- **Install telemetry**: after a successful install, the installer may POST install duration in seconds and CPU model to `https://skyguy.dev/api/r2d2/install`. On failure it may POST CPU model and a short failure reason to `https://skyguy.dev/api/r2d2/fail`. Set `R2D2_TELEMETRY=0` to skip. Telemetry errors never block install or uninstall.
+
 ## [0.2.3] - 2026-12-29
 
 ### Added

@@ -30,6 +30,24 @@ The short URL redirects to [boot.sh](../boot.sh) on `master`. The script will:
 
 `install/preflight/guard.sh` checks vanilla Arch, not root, x86_64, Secure Boot off, no GNOME or KDE, Limine, and a Btrfs root, and asks before continuing if one fails. On hardware other than HP ZBook Ultra G1a (AMD) it prints a non-blocking warning.
 
+### Install telemetry
+
+Telemetry is on by default. Set `R2D2_TELEMETRY=0` before running the install curl one-liner to skip it.
+
+On a **successful** install, the installer sends only:
+
+- `install_time` — R2-D2 install duration in seconds (not the human `11m 18s` string)
+- `cpu_name` — CPU model from `/proc/cpuinfo`
+
+On a **failed** install (you exit the error menu, retry, interrupt with Ctrl-C, or `boot.sh` fails before the pipeline finishes), it may send only:
+
+- `cpu_name`
+- `fail_reason` — failed script when known, a short `ERROR:` line or command, and exit code, capped at 200 characters with `$HOME` stripped
+
+It does **not** send hostname, username, IP, disk, GPU, or the full install log. Declining a preflight guard prompt does not count as a failed install and is not reported. A telemetry POST failure never hides the real install error.
+
+Aggregates appear on [skyguy.dev/r2d2](https://skyguy.dev/r2d2) after the telemetry worker is deployed.
+
 ## In-session update
 
 If R2-D2 is already installed and you just want the latest repo changes, use:
