@@ -2,8 +2,8 @@
 
 # Ask for sudo credentials before the layout is drawn: a cold-ticket prompt
 # prints lines that would shift the monitor's rows and wreck the display.
-# The keeper refreshes them for the rest of the install so long phases (AUR
-# downloads, model downloads) never outlast sudo's timestamp.
+# The drop-in keeps that one ticket valid until reboot, and the keeper
+# refreshes it in case something clears the cache mid-install.
 restore_tty
 if ! sudo -v; then
   R2D2_SUDO_AUTH_FAILED=1
@@ -12,6 +12,7 @@ if ! sudo -v; then
   echo "Wait two minutes, or from a root shell run: faillock --user $USER --reset"
   exit 1
 fi
+enable_install_sudo_timestamp || exit 1
 
 clear_logo
 echo

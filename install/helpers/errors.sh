@@ -163,6 +163,36 @@ catch_errors() {
   done
 }
 
+# One password at the start has to last until the install finishes. The default
+# sudo ticket expires after 5 minutes, and logged steps redirect output away
+# from the screen, so a later prompt times out unseen. timestamp_timeout=-1
+# keeps the ticket until reboot. timestamp_type=global lets logged children
+# and makepkg use that same ticket. The drop-in is removed when install ends.
+INSTALL_SUDO_TIMESTAMP_DROPIN=/etc/sudoers.d/r2-d2-install-timestamp
+
+enable_install_sudo_timestamp() {
+  local tmp
+  tmp=$(mktemp)
+  cat >"$tmp" <<'EOF'
+Defaults timestamp_timeout=-1
+Defaults timestamp_type=global
+EOF
+  if ! sudo visudo -cf "$tmp" >/dev/null; then
+    rm -f "$tmp"
+    echo "ERROR: invalid install sudo timestamp drop-in" >&2
+    return 1
+  fi
+  sudo install -m 440 "$tmp" "$INSTALL_SUDO_TIMESTAMP_DROPIN"
+  rm -f "$tmp"
+  # The password prompt created a per-terminal ticket. Refresh it now that
+  # the drop-in makes the ticket global and valid until reboot.
+  sudo -v
+}
+
+disable_install_sudo_timestamp() {
+  sudo -n rm -f "$INSTALL_SUDO_TIMESTAMP_DROPIN" >/dev/null 2>&1 || true
+}
+
 # Keep sudo credentials warm for the whole install. Long phases (AUR builds
 # and their downloads, the whisper model fetch) outlast sudo's timestamp; the
 # run_logged children read stdin from /dev/null and the live monitor owns the
@@ -200,6 +230,7 @@ exit_handler() {
   local failed_command=$BASH_COMMAND
 
   stop_sudo_keeper
+  disable_install_sudo_timestamp
   restore_tty
 
   # Only run if we're exiting with an error and haven't already handled it

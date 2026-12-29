@@ -53,6 +53,7 @@ if gum confirm --padding "0 0 0 $((PADDING_LEFT))" --show-help=false --default -
   if sudo test -f /etc/sudoers.d/99-r2-d2-installer-reboot; then
     sudo rm -f /etc/sudoers.d/99-r2-d2-installer-reboot &>/dev/null
   fi
+  disable_install_sudo_timestamp
 
   clear
   sudo reboot 2>/dev/null
@@ -62,3 +63,4 @@ fi
 if sudo test -f /etc/sudoers.d/99-r2-d2-installer-reboot; then
   sudo rm -f /etc/sudoers.d/99-r2-d2-installer-reboot &>/dev/null
 fi
+disable_install_sudo_timestamp

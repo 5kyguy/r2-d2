@@ -420,7 +420,7 @@ remove_session_system_files() {
     sudo_run sed -i '/pam_u2f\.so/d' /etc/pam.d/polkit-1
   fi
   sudo_run rm -f /etc/sudoers.d/r2-d2-dns /etc/sudoers.d/r2-d2-tzupdate /etc/sudoers.d/r2-d2-watchcat
-  sudo_run rm -f /etc/sudoers.d/first-run /etc/sudoers.d/99-r2-d2-installer-reboot
+  sudo_run rm -f /etc/sudoers.d/first-run /etc/sudoers.d/99-r2-d2-installer-reboot /etc/sudoers.d/r2-d2-install-timestamp
   sudo_run rm -f /usr/local/bin/r2-d2-setup-dns
   sudo_run rm -f /etc/mkinitcpio.conf.d/r2-d2_hooks.conf /etc/mkinitcpio.conf.d/thunderbolt_module.conf
   sudo_run rm -f /etc/limine-entry-tool.d/rootdelay.conf

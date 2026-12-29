@@ -92,7 +92,7 @@ If you want all default configs reset, use `r2-d2-reinstall-configs`. If you wan
 **Phase 1 — Preflight** (`install/preflight/all.sh`)
 
 - **guard.sh** — Check vanilla Arch, not root, x86_64, Secure Boot off, no GNOME or KDE, Limine, and a Btrfs root; warn on untested hardware
-- **begin.sh** — Ask for sudo, clear the screen, start the install log, and keep the sudo ticket warm. A failed password prompt restores the terminal first. If the password is correct and sudo still rejects it, the account may be locked by `pam_faillock`.
+- **begin.sh** — Ask for sudo once, keep that ticket valid until the install finishes, clear the screen, and start the install log. A failed password prompt restores the terminal first. If the password is correct and sudo still rejects it, the account may be locked by `pam_faillock`.
 - **pacman.sh** — Install base-devel; copy pacman.conf and mirrorlist; full sync and upgrade (`pacman -Syyuu`)
 - **migrations.sh** — Prepare migration state directory; migrations run at end of install (r2-d2-migrate)
 - **first-run-mode.sh** — Create first-run marker and sudoers entries for post-login cleanup
