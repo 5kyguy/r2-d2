@@ -257,16 +257,14 @@ Item {
     referenceItem: card
   }
 
+  // Do not chmod from onLoaded: chmod re-emits ATTRIB and retriggers onFileChanged → reload() → onLoaded forever.
   FileView {
     id: historyFile
     path: root.historyPath
     watchChanges: true
     atomicWrites: true
     printErrors: false
-    onLoaded: {
-      root.loadHistory(text())
-      root.restrictHistoryMode()
-    }
+    onLoaded: root.loadHistory(text())
     onLoadFailed: root.loadHistory("[]")
     onSaved: root.restrictHistoryMode()
     onFileChanged: reload()
