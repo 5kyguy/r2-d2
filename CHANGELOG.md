@@ -11,6 +11,24 @@ see the [Releases page](https://github.com/5kyguy/r2-d2/releases).
 Versioning starts at 0.1.0 under R2-D2's own identity. The `v2`/`v3` tags in
 the history are Omarchy's, inherited from the fork.
 
+## [0.2.6] - 2027-01-02
+
+### Added
+
+- **Hardware-matched firmware and GPU packages**: `install/config/hardware/firmware.sh` installs `linux-firmware-*` splits from PCI and USB detection. Intel and NVIDIA GPU drivers join the existing AMD Vulkan/VA-API gating. Install, `r2-d2-update`, and reinstall run the same probes. A migration drops the `linux-firmware` meta package and the firmware sets this hardware does not use.
+- **Agents panel**: signed-out subscriptions hide behind **Show signed-out** by default.
+
+### Changed
+
+- **Den-den-mushi bar icon**: white glyph on the dark bar (no white plate).
+- **Update copy**: the confirm dialog and About channel line match the release-tag update flow. `r2-d2-version` reads the git tag or branch.
+- **`r2-d2-action` notifications**: marked transient so den-den-mushi does not keep them in history.
+- **Login monitor layout**: autostart applies `external-left` quietly; manual layout presets still notify.
+
+### Fixed
+
+- **WatchCat**: bandwidth alerts dismiss after a timeout instead of staying until dismissed manually.
+
 ## [0.2.5] - 2026-12-30
 
 ### Fixed

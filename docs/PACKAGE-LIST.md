@@ -38,7 +38,8 @@ This document lists what is installed during the R2-D2 install and what can be i
 | Script | Condition | Packages |
 | ------ | --------- | -------- |
 | **config/hardware/microcode.sh** | AuthenticAMD / GenuineIntel | **amd-ucode** / **intel-ucode** |
-| **config/hardware/vulkan.sh** | AMD GPU (lspci VGA/Display) | **vulkan-radeon** |
+| **config/hardware/firmware.sh** | CPU vendor, PCI, and USB devices | **linux-firmware-other**, **-cirrus**, and **-ti** always, plus matching **linux-firmware-*** splits (amd, amdgpu, radeon, intel, nvidia, mediatek, atheros, broadcom, realtek) |
+| **config/hardware/vulkan.sh** | GPU vendor (PCI) | **vulkan-radeon** + **libva-mesa-driver** (AMD), **vulkan-intel** + **intel-media-driver** (Intel), **nvidia-open-dkms** + **nvidia-utils** (NVIDIA Turing or newer) |
 | **config/makima.sh** | Keyboard reports KEY_F23 (`r2-d2-hw-copilot`) | **makima-bin** |
 
 ### 1.6 Login
@@ -55,11 +56,11 @@ This document lists what is installed during the R2-D2 install and what can be i
 
 ## 2. Base packages by purpose (`install/r2-d2-base.packages`)
 
-The following lists every package in **`install/r2-d2-base.packages`**, grouped by purpose. Total: **145** packages (pacman only; AUR base via `install/r2-d2-base.aur.packages`). CPU microcode is installed separately by `install/config/hardware/microcode.sh`.
+The following lists every package in **`install/r2-d2-base.packages`**, grouped by purpose. Total: **145** packages (pacman only; AUR base via `install/r2-d2-base.aur.packages`). CPU microcode and firmware splits are installed separately by `install/config/hardware/microcode.sh` and `install/config/hardware/firmware.sh`.
 
 ### System and base
 
-base, base-devel, linux, linux-firmware, linux-headers, btrfs-progs, snapper, limine, dkms, kernel-modules-hook, zram-generator, keychain, keyd
+base, base-devel, linux, linux-headers, btrfs-progs, snapper, limine, dkms, kernel-modules-hook, zram-generator, keychain, keyd
 
 ### Compositor and session
 
@@ -194,11 +195,11 @@ Background/wallpaper and accent theme are set via the background selector (**Sup
 
 ## 4. Summary
 
-- **Base pacman packages:** 146 (from `install/r2-d2-base.packages`), including **`xdg-terminal-exec`** from extra.
+- **Base pacman packages:** 145 (from `install/r2-d2-base.packages`), including **`xdg-terminal-exec`** from extra.
 - **Base AUR packages:** 25 (from `install/r2-d2-base.aur.packages`) — walker/elephant stack, limine helpers, localsend, tensaku, **`yay-bin`**, and related AUR-only deps.
 - **Robin:** file manager and media viewer, installed from GitHub releases by `r2-d2-install-robin`.
 - **SSH:** `openssh` installed; `sshd` not enabled by default.
-- **Conditional:** amd-ucode / intel-ucode (CPU vendor); vulkan-radeon (AMD GPU); makima-bin (Copilot KEY_F23); limine-snapper-sync + limine-mkinitcpio-hook also applied from login when limine is present.
+- **Conditional:** amd-ucode / intel-ucode (CPU vendor); linux-firmware-* splits and GPU drivers from `firmware.sh` / `vulkan.sh`; makima-bin (Copilot KEY_F23); limine-snapper-sync + limine-mkinitcpio-hook also applied from login when limine is present.
 - **Optional web apps:** WhatsApp, YouTube, X, Telegram (`r2-d2-install-default-webapps`).
 - **Optional editors:** Grok Build (AUR `cursor-bin`, the pre-rename package name), VS Code, T3 Code, OpenCode, Hermes.
 - **Optional dictation:** Voxtype (`r2-d2-install-voxtype`).

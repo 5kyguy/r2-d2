@@ -23,8 +23,12 @@ but a skipped collector. Adding an agent is adding a collector
 (`r2-d2-agent-usage-<id>` printing the record JSON); the panel picks it up
 on its own.
 
+The panel lists **signed-in** subscriptions by default. Rows that only say
+**Waiting for auth** or **Sign-in expired** (or are not ready with no plan
+or limits) sit behind **Show signed-out** at the bottom of the panel (or press `s`).
+
 - Claude limits need an OAuth login in `claude`; without one, local stats
-  from `~/.claude/projects` still show.
+  from `~/.claude/projects` sit under **Show signed-out**.
 - Codex and Cursor read their CLIs' own sign-ins (`~/.codex`, Cursor's
   app state).
 - OpenCode usage comes from its local message store; limits when its

@@ -69,7 +69,6 @@ libsecret
 libyaml
 limine
 linux
-linux-firmware
 linux-headers
 llvm
 luarocks

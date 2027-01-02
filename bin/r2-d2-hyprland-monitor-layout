@@ -1,12 +1,23 @@
 #!/bin/bash
 # Apply a monitor layout preset so cursor movement matches physical placement.
 # With HDMI on the left of the laptop: external left, built-in (eDP) right.
-# Usage: r2-d2-hyprland-monitor-layout [preset]
+# Usage: r2-d2-hyprland-monitor-layout [preset] [--quiet]
 #   preset: external-left (default) | external-right
 
 set -e
 
-PRESET="${1:-external-left}"
+QUIET=0
+PRESET="external-left"
+for arg in "$@"; do
+  case "$arg" in
+  --quiet) QUIET=1 ;;
+  external-left | external-right) PRESET="$arg" ;;
+  *)
+    echo "Unknown preset: $arg. Use: external-left | external-right | --quiet" >&2
+    exit 1
+    ;;
+  esac
+done
 
 MONITORS_JSON=$(hyprctl monitors -j 2>/dev/null) || {
   echo "hyprctl failed" >&2
@@ -14,7 +25,7 @@ MONITORS_JSON=$(hyprctl monitors -j 2>/dev/null) || {
 }
 COUNT=$(echo "$MONITORS_JSON" | jq 'length')
 if ((COUNT < 2)); then
-  notify-send "Monitor layout" "Connect 2 monitors to apply a layout preset."
+  ((QUIET)) || notify-send "Monitor layout" "Connect 2 monitors to apply a layout preset."
   exit 0
 fi
 
@@ -24,7 +35,7 @@ EXTERNAL=$(echo "$MONITORS_JSON" | jq -r '.[] | select(.name | test("eDP"; "i") 
 
 if [[ -z $BUILTIN ]] || [[ -z $EXTERNAL ]]; then
   # More than two outputs or naming we don't recognise: list and exit
-  notify-send "Monitor layout" "Could not identify exactly one eDP and one external. Run: hyprctl monitors"
+  ((QUIET)) || notify-send "Monitor layout" "Could not identify exactly one eDP and one external. Run: hyprctl monitors"
   exit 1
 fi
 
@@ -49,13 +60,13 @@ external-left)
   # External at 0x0, built-in to its right
   r2-d2-hyprland-monitor-set "$EXTERNAL" "$EXT_RES" "0x0" "$EXT_SCALE"
   r2-d2-hyprland-monitor-set "$BUILTIN" "$BUI_RES" "${EXT_LOGICAL_W}x0" "$BUI_SCALE"
-  notify-send "Monitor layout" "External left, laptop right"
+  ((QUIET)) || notify-send "Monitor layout" "External left, laptop right"
   ;;
 external-right)
   # Built-in at 0x0, external to its right
   r2-d2-hyprland-monitor-set "$BUILTIN" "$BUI_RES" "0x0" "$BUI_SCALE"
   r2-d2-hyprland-monitor-set "$EXTERNAL" "$EXT_RES" "${BUI_LOGICAL_W}x0" "$EXT_SCALE"
-  notify-send "Monitor layout" "Laptop left, external right"
+  ((QUIET)) || notify-send "Monitor layout" "Laptop left, external right"
   ;;
 *)
   echo "Unknown preset: $PRESET. Use: external-left | external-right" >&2

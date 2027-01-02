@@ -22,7 +22,6 @@ limine
 limine-mkinitcpio-hook
 limine-snapper-sync
 linux
-linux-firmware
 linux-headers
 man-db
 nano

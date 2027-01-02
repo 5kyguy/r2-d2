@@ -147,7 +147,7 @@ If you want all default configs reset, use `r2-d2-reinstall-configs`. If you wan
 - **makima.sh** — Remap the Copilot key with makima when a keyboard reports KEY_F23 (`r2-d2-hw-copilot`)
 - **kernel-modules-hook.sh, wifi-powersave-rules.sh**
 - **plocate-ac-only.sh** — Run the plocate database update only on AC power
-- **hardware/** — CPU microcode, network, wireless regdom, Bluetooth, printer, USB autosuspend, power button, Vulkan (AMD), Synaptics touchpad, AMD ISP4 webcam
+- **hardware/** — CPU microcode, firmware splits, network, wireless regdom, Bluetooth, printer, USB autosuspend, power button, Vulkan and VA-API or NVIDIA drivers, Synaptics touchpad, AMD ISP4 webcam
 - **unmount-fuse.sh** — Unmount gvfs FUSE before suspend or hibernate
 
 **Phase 4 — Login** (`install/login/all.sh`)

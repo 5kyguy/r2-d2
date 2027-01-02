@@ -23,7 +23,7 @@ hl.on("hyprland.start", function()
 
   -- Reapply the last saved monitor layout, or external-left when none is saved.
   hl.timer(function()
-    hl.exec_cmd("r2-d2-hyprland-monitor-profile apply-active || r2-d2-hyprland-monitor-layout external-left 2>/dev/null || true")
+    hl.exec_cmd("r2-d2-hyprland-monitor-profile apply-active || r2-d2-hyprland-monitor-layout external-left --quiet 2>/dev/null || true")
   end, { timeout = 2000, type = "oneshot" })
 end)
 

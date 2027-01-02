@@ -1,2 +1,26 @@
 #!/bin/bash
-cat $R2D2_PATH/version
+
+# Print the installed R2-D2 version, or the update channel with --channel.
+
+R2D2_PATH="${R2D2_PATH:-$HOME/.local/share/r2-d2}"
+branch=$(git -C "$R2D2_PATH" symbolic-ref --quiet --short HEAD 2>/dev/null || true)
+# The inherited Omarchy v2/v3 tags are excluded.
+tag=$(git -C "$R2D2_PATH" describe --tags --exact-match --exclude 'v2.*' --exclude 'v3.*' HEAD 2>/dev/null || true)
+
+if [[ ${1:-} == "--channel" ]]; then
+  if [[ -n $branch ]]; then
+    echo "$branch"
+  elif [[ -n $tag ]]; then
+    echo "release"
+  else
+    echo "unknown"
+  fi
+elif [[ -f $R2D2_PATH/version ]]; then
+  cat "$R2D2_PATH/version"
+elif [[ -n $tag ]]; then
+  echo "$tag"
+elif [[ -n $branch ]]; then
+  echo "$branch"
+else
+  git -C "$R2D2_PATH" rev-parse --short HEAD
+fi

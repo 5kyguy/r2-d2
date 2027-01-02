@@ -250,6 +250,103 @@ else
   pass "amd-ucode removed from base packages"
 fi
 
+if grep -qx 'linux-firmware' "$ROOT/install/r2-d2-base.packages"; then
+  fail "linux-firmware removed from base packages"
+else
+  pass "linux-firmware removed from base packages"
+fi
+
+if grep -q 'hardware/firmware.sh' "$ROOT/install/config/all.sh" &&
+  grep -q 'hardware/firmware.sh' "$ROOT/bin/r2-d2-update-sync-pkgs"; then
+  pass "firmware.sh wired into install and update sync"
+else
+  fail "firmware.sh wired into install and update sync"
+fi
+
+# Args: sysfs slot vendor class device
+add_pci() {
+  local dev="$1/bus/pci/devices/$2"
+  mkdir -p "$dev"
+  echo "$3" >"$dev/vendor"
+  echo "$4" >"$dev/class"
+  echo "$5" >"$dev/device"
+}
+
+# Args: name hwdir script expected
+expect_pkgs() {
+  local name=$1 hwdir=$2 script=$3 expected=$4
+  local stub="$WORKDIR/stub-$name"
+  setup_stubs "$stub"
+  install_hw_helpers "$hwdir" "$stub/bin"
+  printf '#!/bin/bash\nexit 1\n' >"$stub/bin/pacman"
+  printf '#!/bin/bash\nexit 1\n' >"$stub/bin/r2-d2-pkg-present"
+  chmod +x "$stub/bin/"*
+  R2D2_SYSFS="$hwdir/sys" run_script "$stub" "$ROOT/install/config/hardware/$script" >/dev/null
+  if [[ $(cat "$stub/log/pkg") == "$expected" ]]; then
+    pass "$name"
+  else
+    fail "$name (log: $(cat "$stub/log/pkg"))"
+  fi
+}
+
+fw_base="pkg-add linux-firmware-other linux-firmware-cirrus linux-firmware-ti"
+
+add_pci "$WORKDIR/zbook/sys" 0 0x1022 0x060000 0x1507
+add_pci "$WORKDIR/zbook/sys" 1 0x14c3 0x028000 0x7925
+add_pci "$WORKDIR/zbook/sys" 2 0x1002 0x038000 0x1586
+add_pci "$WORKDIR/amd/sys" 0 0x1022 0x060000 0x1507
+add_pci "$WORKDIR/amd/sys" 1 0x8086 0x028000 0x2725
+add_pci "$WORKDIR/amd/sys" 2 0x10de 0x030000 0x2684
+add_pci "$WORKDIR/intel/sys" 0 0x8086 0x030000 0x46a6
+add_pci "$WORKDIR/intel/sys" 1 0x10de 0x030200 0x139b
+mkdir -p "$WORKDIR/intel/sys/bus/usb/devices/1-1"
+echo 0bda >"$WORKDIR/intel/sys/bus/usb/devices/1-1/idVendor"
+add_pci "$WORKDIR/vm/sys" 0 0x1234 0x030000 0x1111
+
+expect_pkgs fw-zbook "$WORKDIR/zbook" firmware.sh "$fw_base linux-firmware-amd linux-firmware-mediatek linux-firmware-amdgpu linux-firmware-radeon"
+expect_pkgs fw-intel "$WORKDIR/intel" firmware.sh "$fw_base linux-firmware-intel linux-firmware-nvidia linux-firmware-realtek"
+expect_pkgs fw-vm "$WORKDIR/vm" firmware.sh "$fw_base"
+expect_pkgs gpu-zbook "$WORKDIR/zbook" vulkan.sh "pkg-add vulkan-radeon libva-mesa-driver libva-utils"
+expect_pkgs gpu-nvidia "$WORKDIR/amd" vulkan.sh "pkg-add nvidia-open-dkms nvidia-utils"
+expect_pkgs gpu-intel "$WORKDIR/intel" vulkan.sh "pkg-add vulkan-intel intel-media-driver libva-utils"
+expect_pkgs gpu-vm "$WORKDIR/vm" vulkan.sh ""
+
+# Migration: drop unmatched sets, keep matched, hand-installed, and required ones.
+prune="$WORKDIR/stub-prune"
+setup_stubs "$prune"
+mkdir -p "$prune/repo/bin" "$prune/repo/install/config/hardware"
+install_hw_helpers "$WORKDIR/zbook" "$prune/repo/bin"
+cp "$ROOT/bin/r2-d2-pkg-present" "$ROOT/bin/r2-d2-pkg-missing" "$ROOT/bin/r2-d2-pkg-add" "$prune/repo/bin/"
+cp "$ROOT/install/config/hardware/firmware.sh" "$prune/repo/install/config/hardware/"
+cat >"$prune/bin/pacman" <<'EOF2'
+#!/bin/bash
+op=$1
+shift
+case $op in
+-Q | -Qdq)
+  for pkg in "$@"; do
+    [[ $pkg == linux-firmware-broadcom && $op == -Qdq ]] && exit 1
+    [[ $op == -Qdq ]] && echo "$pkg"
+  done
+  exit 0
+  ;;
+-Rp) [[ " $* " != *" linux-firmware-atheros "* ]] ;;
+esac
+EOF2
+cat >"$prune/bin/sudo" <<'EOF2'
+#!/bin/bash
+echo "$*" >>"$R2D2_TEST_SANDBOX/log/sudo"
+EOF2
+chmod +x "$prune/bin/"*
+R2D2_TEST_SANDBOX=$prune R2D2_PATH="$prune/repo" R2D2_SYSFS="$WORKDIR/zbook/sys" \
+  PATH="$prune/bin:$PATH" bash "$ROOT/migrations/1798637671.sh" >/dev/null
+if grep -qx 'pacman -R --noconfirm linux-firmware linux-firmware-intel linux-firmware-nvidia linux-firmware-realtek' "$prune/log/sudo" &&
+  [[ $(head -1 "$prune/log/sudo") == *asexplicit*linux-firmware-mediatek* ]]; then
+  pass "migration prunes only unused firmware"
+else
+  fail "migration prunes only unused firmware (log: $(cat "$prune/log/sudo"))"
+fi
+
 if grep -q 'r2-d2-hw-tested' "$ROOT/install/preflight/guard.sh" &&
   grep -q 'HP ZBook Ultra G1a (AMD)' "$ROOT/install/preflight/guard.sh"; then
   pass "guard.sh warns on untested hardware"

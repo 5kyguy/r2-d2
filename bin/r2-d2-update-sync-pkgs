@@ -13,6 +13,8 @@ fi
 
 # Matching CPU microcode is no longer in the unconditional base list.
 bash "$R2D2_PATH/install/config/hardware/microcode.sh"
+bash "$R2D2_PATH/install/config/hardware/firmware.sh"
+bash "$R2D2_PATH/install/config/hardware/vulkan.sh"
 
 if [[ -f $R2D2_PATH/install/r2-d2-base.aur.packages ]]; then
   mapfile -t aur_packages < <(grep -v '^#' "$R2D2_PATH/install/r2-d2-base.aur.packages" | grep -v '^$')

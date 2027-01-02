@@ -72,13 +72,7 @@
       "type": "command",
       "key": "│ ├󰘬",
       "keyColor": "blue",
-      "text": "echo dev"
-    },
-    {
-      "type": "command",
-      "key": "│ ├󰔫",
-      "keyColor": "blue",
-      "text": "echo stable"
+      "text": "repo=${R2D2_PATH:-$HOME/.local/share/r2-d2}; tag=$(git -C \"$repo\" describe --tags --exact-match HEAD 2>/dev/null || true); branch=$(git -C \"$repo\" symbolic-ref --quiet --short HEAD 2>/dev/null || true); if [[ -n $tag ]]; then echo release; elif [[ $branch == master ]]; then echo master; elif [[ -n $branch ]]; then echo \"$branch\"; else echo unknown; fi"
     },
     {
       "type": "kernel",

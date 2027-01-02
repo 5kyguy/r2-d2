@@ -23,7 +23,7 @@ BarWidget {
   // prepaid balance is out of credit. "Waiting for auth" and its kin are
   // trouble, not urgency: they show in the panel, not in the bar.
   readonly property bool anyUrgent: {
-    var list = service.providers
+    var list = service.signedInProviders
     for (var i = 0; i < list.length; i++) {
       var p = list[i]
       if (!p) continue
@@ -143,7 +143,7 @@ BarWidget {
 
   // What the glyph says on hover: each subscription's fullest meter.
   readonly property string tooltipSummary: {
-    var list = service.providers
+    var list = service.signedInProviders
     var parts = []
     for (var i = 0; i < list.length && parts.length < 4; i++) {
       var p = list[i]

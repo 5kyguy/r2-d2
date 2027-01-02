@@ -42,9 +42,13 @@ HOT_SECS = 10        # ...held for this many consecutive seconds
 CHUNK = 12           # seconds per nethogs run
 
 
-def notify(urg, title, body):
+def notify(urg, title, body, timeout_ms=None):
     try:
-        subprocess.Popen([NOTIFY, "--app-name", "WatchCat", "-u", urg, title, body])
+        cmd = [NOTIFY, "--app-name", "WatchCat", "-u", urg]
+        if timeout_ms is not None:
+            cmd.extend(["-t", str(timeout_ms)])
+        cmd.extend([title, body])
+        subprocess.Popen(cmd)
     except OSError:
         pass
 
@@ -163,7 +167,7 @@ def main():
         except FileNotFoundError:
             write_live("error", "sudo not available — run: sudo pacman -S nethogs", iface_, today_total, [], 0)
             if "sudoers" not in err_shown:
-                notify("critical", "WatchCat: cannot start", "sudo -n failed. Check /etc/sudoers.d/r2-d2-watchcat exists.")
+                notify("normal", "WatchCat: cannot start", "sudo -n failed. Check /etc/sudoers.d/r2-d2-watchcat exists.", 15000)
                 err_shown.add("sudoers")
             time.sleep(30)
             continue
@@ -173,7 +177,7 @@ def main():
         if "password is required" in out or first.lower().startswith("sudo:"):
             write_live("error", "sudoers missing — add /etc/sudoers.d/r2-d2-watchcat (NOPASSWD nethogs)", iface_, today_total, [], 0)
             if "sudoers" not in err_shown:
-                notify("critical", "WatchCat: sudo blocked", "sudo -n nethogs needs password. Install the sudoers.d/r2-d2-watchcat rule.")
+                notify("normal", "WatchCat: sudo blocked", "sudo -n nethogs needs password. Install the sudoers.d/r2-d2-watchcat rule.", 15000)
                 err_shown.add("sudoers")
             time.sleep(60)
             continue
@@ -212,8 +216,8 @@ def main():
             if hot[prog] >= HOT_SECS and not sent_today(c, day, "hot", prog):
                 c.execute("INSERT INTO sent(day, kind, prog) VALUES(?,?,?)", (day, "hot", prog))
                 rate_lbl = "%.1f MB/s" % (rate / 1024.0) if rate >= 1024 else "%.0f KB/s" % rate
-                notify("critical", "WatchCat: %s moving a lot of data" % prog,
-                       "%s for %ds." % (rate_lbl, HOT_SECS))
+                notify("normal", "WatchCat: %s moving a lot of data" % prog,
+                       "%s for %ds." % (rate_lbl, HOT_SECS), 10000)
             talkers.append({"prog": prog, "pid": a["pid"], "down": t, "up": r})
         talkers.sort(key=lambda x: x["down"] + x["up"], reverse=True)
         talkers = talkers[:15]

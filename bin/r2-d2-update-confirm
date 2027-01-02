@@ -1,10 +1,10 @@
 #!/bin/bash
 
 gum style --border normal --border-foreground 6 --padding "1 2" \
-  "Ready to update?" \
+  "Ready to update R2-D2?" \
   "" \
-  "• You cannot stop the update once you start!" \
-  "• Make sure you're connected to power or have a full battery"
+  "This pulls the latest release, updates packages, and may ask to reboot." \
+  "Stay on power until it finishes."
 
 echo
 

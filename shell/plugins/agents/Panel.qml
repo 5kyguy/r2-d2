@@ -29,6 +29,14 @@ Panel {
   // The Main.qml instance BarWidget.qml owns, injected alongside the anchor.
   property var service: null
   readonly property var providers: service ? service.providers : []
+  property bool showSignedOutAgents: false
+
+  readonly property var panelProviders: {
+    if (!service)
+      return []
+    if (showSignedOutAgents) return service.signedInProviders.concat(service.signedOutProviders)
+    return service.signedInProviders
+  }
 
   // The meters count down to real times, so the clock ticks while the panel
   // is open. Re-opening syncs it immediately.
@@ -318,6 +326,7 @@ Panel {
       onTabRequested: function(direction) { root.switchPanel(direction) }
       onTextKey: function(t) {
         if (t === "r" || t === "R") if (root.service) root.service.refresh()
+        if (t === "s" || t === "S") root.showSignedOutAgents = !root.showSignedOutAgents
       }
 
       Flickable {
@@ -380,12 +389,12 @@ Panel {
 
           // ---- Empty state: no records have landed yet.
           Item {
-            visible: root.providers.length === 0
+            visible: root.panelProviders.length === 0
             width: parent.width
             height: Style.space(56)
             Text {
               anchors.centerIn: parent
-              text: "No agent usage yet"
+              text: root.providers.length > 0 ? "No signed-in agents" : "No agent usage yet"
               color: root.dim
               font.family: root.fontFamily
               font.pixelSize: Style.font.caption
@@ -394,7 +403,7 @@ Panel {
 
           // ---- One section per subscription.
           Repeater {
-            model: root.providers
+            model: root.panelProviders
 
             delegate: Column {
               id: section
@@ -593,6 +602,24 @@ Panel {
             }
           }
 
+          Text {
+            width: parent.width
+            text: root.showSignedOutAgents ? "Hide signed-out" : (
+              "Show signed-out (" + (service ? service.signedOutProviders.length : 0) + ")")
+            color: signedOutToggle.containsMouse ? root.accent : root.dim
+            font.family: root.fontFamily
+            font.pixelSize: Style.font.caption
+            horizontalAlignment: Text.AlignHCenter
+            visible: service && service.signedOutProviders.length > 0
+            MouseArea {
+              id: signedOutToggle
+              anchors.fill: parent
+              hoverEnabled: true
+              cursorShape: Qt.PointingHandCursor
+              onClicked: root.showSignedOutAgents = !root.showSignedOutAgents
+            }
+          }
+
           // ---- Footer: the hotkey, so it can be found again.
           Text {
             width: parent.width
@@ -601,7 +628,7 @@ Panel {
             font.family: root.fontFamily
             font.pixelSize: Style.font.caption
             horizontalAlignment: Text.AlignHCenter
-            visible: root.providers.length > 0
+            visible: root.panelProviders.length > 0
           }
         }
       }

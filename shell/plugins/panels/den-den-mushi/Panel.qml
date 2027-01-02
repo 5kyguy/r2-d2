@@ -234,15 +234,11 @@ Panel {
     bar: root.bar
     accessibleName: "Notifications"
     tooltipText: "Notifications"
-    // The button sizes this Item to the icon canvas; the plate runs 2px past
-    // it on each side so the mark keeps the full canvas.
     iconComponent: Component {
-      Item {
-        PixelMark {
-          anchors.centerIn: parent
-          width: Style.bar.iconCanvas + 4
-          height: width
-        }
+      PixelMark {
+        anchors.centerIn: parent
+        width: Style.bar.iconCanvas
+        height: width
       }
     }
     onPressed: root.toggle()
@@ -401,17 +397,12 @@ Panel {
     }
   }
 
-  // The pixel icon is near-black on transparency, so it sits on a faint white
-  // plate to read on the dark bar. It dims while notifications are silenced.
-  component PixelMark: Rectangle {
-    radius: 3
-    color: Qt.rgba(1, 1, 1, 0.72)
+  // White glyph on transparency for the dark bar; dims while silenced.
+  component PixelMark: Item {
     opacity: root.dnd ? 0.4 : 1
 
     Image {
-      anchors.centerIn: parent
-      width: Style.bar.iconCanvas
-      height: Style.bar.iconCanvas
+      anchors.fill: parent
       source: Qt.resolvedUrl("den-den-mushi.png")
       fillMode: Image.PreserveAspectFit
       smooth: false

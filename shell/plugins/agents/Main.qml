@@ -222,6 +222,17 @@ Item {
       || p.usageStatusText !== ""
   }
 
+  // A signed-in agent whose limits are paused or unreachable stays visible.
+  function providerSignedOut(p) {
+    if (p.usageStatusText === "Waiting for auth" || p.usageStatusText === "Sign-in expired")
+      return true
+    return p.ready !== true && p.usageStatusText === "" && p.limits.length === 0
+      && p.tierLabel === "" && !p.balance
+  }
+
+  property var signedInProviders: providers.filter(function(p) { return !providerSignedOut(p) })
+  property var signedOutProviders: providers.filter(function(p) { return providerSignedOut(p) })
+
   // A prepaid agent's credit ledger.
   function balanceValue(raw) {
     if (!raw || typeof raw !== "object") return null

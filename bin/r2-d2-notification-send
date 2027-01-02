@@ -11,7 +11,7 @@
 # -a / --action     register a default click action; echoes "default" if clicked
 # -g / --glyph      nerd-font glyph (hint: r2-d2-glyph)
 # --image           image thumbnail (hint: image-path)
-# --app-name        override app-name (default: r2-d2-action)
+# --app-name        override app-name (default: r2-d2-action, kept out of history)
 # -u / --urgency    low|normal|critical (default: low)
 # -t / --expire-time  milliseconds (-1 default; 0 = no expire)
 # -p / --print-id   print the notification id
@@ -155,6 +155,10 @@ fi
 
 if [[ -n $image ]]; then
   hints+=(image-path s "$image")
+fi
+
+if [[ $app_name == "r2-d2-action" ]]; then
+  hints+=(transient b true)
 fi
 
 hint_count=$((${#hints[@]} / 3))
